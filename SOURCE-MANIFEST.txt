@@ -404,4 +404,4 @@ utility/workspace_recovery.py
 utility/wsgi.py
 
 Excluded categories
-Actual environment files and credentials, database files and records, private media and uploads, generated PDFs and ZIPs, notebooks, caches, virtual environments, screenshots and Git history.
+Actual environment files and credentials, databases and exports, private keys and certificates, private media and uploads, screenshots, backups, generated documents and archives, notebooks, caches, virtual environments, and original development Git history.

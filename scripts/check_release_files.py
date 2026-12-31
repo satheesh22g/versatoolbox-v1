@@ -4,15 +4,45 @@ import sys
 from pathlib import PurePosixPath
 
 
+PRIVATE_DIRECTORIES = {
+    'media', 'uploaded_files', '__pycache__', '.pytest_cache', '.ruff_cache',
+    '.mypy_cache', '.venv', 'venv', '.versatool_env', 'node_modules',
+    'staticfiles', 'backup', 'backups', 'local-db-backups', 'screenshots', 'tmp', 'temp',
+    '.aws', '.ssh', '.gnupg', '.ipynb_checkpoints', 'credentials', 'secrets', 'certificates',
+}
+PRIVATE_SUFFIXES = {
+    '.sqlite', '.sqlite3', '.db', '.db3', '.sql', '.dump',
+    '.key', '.pem', '.crt', '.cer', '.der', '.p12', '.pfx', '.p7b', '.p7c',
+    '.jks', '.keystore', '.bak', '.backup', '.log', '.pyc', '.pyo',
+    '.pdf', '.zip', '.tar', '.tgz', '.7z', '.rar', '.docx', '.xlsx', '.pptx', '.ipynb',
+}
+PRIVATE_FILENAMES = {
+    'credentials', 'secrets', 'tokens.json', '.npmrc', '.pypirc', '.netrc',
+}
+
+
 def release_blockers(paths):
     for name in paths:
         path = PurePosixPath(name)
-        parts = {part.casefold() for part in path.parts}
-        if (parts.intersection({'media', 'uploaded_files', '__pycache__', '.venv', 'venv', 'staticfiles',
-                                '.versatool_env', 'node_modules', 'local-db-backups', 'screenshots'})
-                or path.suffix.casefold() in {'.sqlite', '.sqlite3', '.db', '.pyc', '.pyo', '.key', '.p12', '.pfx'}
-                or path.as_posix().casefold() == 'convertor/static/icons/converted_file.pdf'
-                or (path.name.casefold().startswith('.env') and path.name != '.env.example')):
+        filename = path.name.casefold()
+        directories = {part.casefold() for part in path.parts[:-1]}
+        credential_json = filename.endswith('.json') and filename.startswith(
+            ('client_secret', 'service-account', 'service_account'),
+        )
+        screenshot = filename.startswith('screenshot') and path.suffix.casefold() in {
+            '.png', '.jpg', '.jpeg',
+        }
+        if (
+            directories & PRIVATE_DIRECTORIES
+            or path.suffix.casefold() in PRIVATE_SUFFIXES
+            or (path.suffix.casefold() == '.gz' and name != 'food_explorer/data/geonames-places.tsv.gz')
+            or filename in PRIVATE_FILENAMES
+            or filename.startswith(('credentials.', 'secrets.', 'id_rsa', 'id_ed25519'))
+            or any(marker in filename for marker in ('.sqlite-', '.sqlite3-', '.db-', '.db3-'))
+            or credential_json
+            or screenshot
+            or (filename.startswith('.env') and path.name != '.env.example')
+        ):
             yield name
 
 

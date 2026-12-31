@@ -62,9 +62,17 @@ def test_production_settings_fail_closed(override):
 
 
 def test_release_guard_keeps_source_and_rejects_private_paths():
-    private = ['db.sqlite3', 'extract/media/documents/legacy.pdf', 'media/report.png',
-               '.ENV.production', 'app/__pycache__/code.pyc', 'convertor/static/icons/converted_file.pdf']
-    assert list(release_blockers([*private, '.env.example', 'static/css/versa.css', 'users/models.py'])) == private
+    private = [
+        'db.sqlite3', 'old.db', 'data.sqlite-wal', 'data.sqlite3-shm', 'export.sql',
+        'extract/media/documents/legacy.pdf', 'media/report.png', 'export.zip', 'private.tar.gz', 'snapshot.7z',
+        '.ENV.production', 'app/__pycache__/code.pyc', 'bundle.PEM', 'root.crt',
+        'certificates/client.pfx', '.ssh/id_ed25519', 'credentials.json',
+        'client_secret_fixture.json', 'service-account.json', 'tokens.json',
+        'screenshots/page.png', 'Screenshot_001.JPG', 'local-db-backups/notes.txt',
+    ]
+    source = ['.env.example', 'static/css/versa.css', 'users/models.py',
+              'convertor/static/icons/upload.png', 'food_explorer/data/geonames-places.tsv.gz']
+    assert list(release_blockers([*private, *source])) == private
 
 
 def test_multipart_boundary_is_enforced_before_view(settings):
