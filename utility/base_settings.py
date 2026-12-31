@@ -6,6 +6,7 @@ an explicit secret and allowed-host list.
 """
 
 import os
+import re
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -25,7 +26,8 @@ def _env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
 
 
-DEBUG = _env_bool("DJANGO_DEBUG", not _env_bool("RENDER", False))
+IS_RENDER = _env_bool("RENDER", False)
+DEBUG = _env_bool("DJANGO_DEBUG", not IS_RENDER)
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     if not DEBUG:
@@ -37,8 +39,17 @@ elif not DEBUG and (len(SECRET_KEY) < 50 or SECRET_KEY.startswith("django-insecu
 ALLOWED_HOSTS = _env_list(
     "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]" if DEBUG else ""
 )
+if IS_RENDER:
+    render_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip().lower()
+    if render_hostname:
+        if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.onrender\.com", render_hostname):
+            raise ImproperlyConfigured("RENDER_EXTERNAL_HOSTNAME must be an exact onrender.com hostname.")
+        if render_hostname not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(render_hostname)
 if not DEBUG and (not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS):
-    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must be set when DJANGO_DEBUG is false.")
+    raise ImproperlyConfigured(
+        "Configure explicit allowed hosts through DJANGO_ALLOWED_HOSTS or RENDER_EXTERNAL_HOSTNAME."
+    )
 
 CSRF_TRUSTED_ORIGINS = _env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 _google_id = os.environ.get("GOOGLE_CLIENT_ID", "").strip()

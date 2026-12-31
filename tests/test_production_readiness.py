@@ -26,10 +26,31 @@ def test_health_is_public_but_checks_host_and_never_caches(client):
     assert client.get('/healthz/', HTTP_HOST='invalid.example').status_code == 400
 
 
+@pytest.fixture
+def production_env():
+    env = os.environ.copy()
+    env.update({
+        'DJANGO_SETTINGS_MODULE': 'utility.production', 'RENDER': 'True',
+        'RENDER_EXTERNAL_HOSTNAME': '',
+        'DJANGO_DEBUG': 'False', 'DJANGO_SECRET_KEY': secrets.token_urlsafe(64),
+        'DJANGO_ALLOWED_HOSTS': 'deploy.example.invalid', 'DJANGO_SECURE_HSTS_SECONDS': '31536000',
+        'DJANGO_SESSION_COOKIE_SECURE': 'True', 'DJANGO_CSRF_COOKIE_SECURE': 'True',
+        'DJANGO_SECURE_SSL_REDIRECT': 'True', 'DJANGO_TRUST_X_FORWARDED_PROTO': 'True',
+        'VERSATOOLBOX_DATABASE_POOLED_URL': 'postgresql://versatoolbox_app:fixture@db.example.invalid/app?sslmode=verify-full',
+        'GOOGLE_OAUTH_ENABLED': 'True', 'GOOGLE_ONLY_SIGN_IN': 'True',
+        'GOOGLE_CLIENT_ID': 'fixture-client', 'GOOGLE_CLIENT_SECRET': 'fixture-secret',
+    })
+    return env
+
+
 @pytest.mark.parametrize('override', [
     {'DJANGO_DEBUG': 'True'},
     {'DJANGO_SECRET_KEY': ''},
-    {'DJANGO_ALLOWED_HOSTS': '*'},
+    {'DJANGO_ALLOWED_HOSTS': '*', 'RENDER_EXTERNAL_HOSTNAME': 'service.onrender.com'},
+    {'DJANGO_ALLOWED_HOSTS': ''},
+    {'RENDER_EXTERNAL_HOSTNAME': '.onrender.com'},
+    {'RENDER_EXTERNAL_HOSTNAME': 'https://service.onrender.com'},
+    {'RENDER_EXTERNAL_HOSTNAME': 'service.onrender.com.invalid'},
     {'DJANGO_SESSION_COOKIE_SECURE': 'False'},
     {'DJANGO_CSRF_COOKIE_SECURE': 'False'},
     {'DJANGO_SECURE_SSL_REDIRECT': 'False'},
@@ -40,25 +61,58 @@ def test_health_is_public_but_checks_host_and_never_caches(client):
     {'GOOGLE_ONLY_SIGN_IN': 'False'},
     {},
 ])
-def test_production_settings_fail_closed(override):
-    env = os.environ.copy()
-    env.update({
-        'DJANGO_SETTINGS_MODULE': 'utility.production', 'RENDER': 'True',
-        'DJANGO_DEBUG': 'False', 'DJANGO_SECRET_KEY': secrets.token_urlsafe(64),
-        'DJANGO_ALLOWED_HOSTS': 'deploy.example.invalid', 'DJANGO_SECURE_HSTS_SECONDS': '31536000',
-        'DJANGO_SESSION_COOKIE_SECURE': 'True', 'DJANGO_CSRF_COOKIE_SECURE': 'True',
-        'DJANGO_SECURE_SSL_REDIRECT': 'True', 'DJANGO_TRUST_X_FORWARDED_PROTO': 'True',
-        'VERSATOOLBOX_DATABASE_POOLED_URL': 'postgresql://versatoolbox_app:fixture@db.example.invalid/app?sslmode=verify-full',
-        'GOOGLE_OAUTH_ENABLED': 'True', 'GOOGLE_ONLY_SIGN_IN': 'True',
-        'GOOGLE_CLIENT_ID': 'fixture-client', 'GOOGLE_CLIENT_SECRET': 'fixture-secret',
-        **override,
-    })
+def test_production_settings_fail_closed(override, production_env):
+    env = {**production_env, **override}
     result = subprocess.run([sys.executable, '-c',
                              'from django.conf import settings; assert settings.SECURE_SSL_REDIRECT'],
                             cwd=Path(__file__).resolve().parents[1], env=env, capture_output=True)
     assert (result.returncode == 0) == (not override)
     if override:
         assert b'ImproperlyConfigured' in result.stderr
+
+
+@pytest.mark.parametrize('configured_hosts', ['custom.example.invalid', ''])
+def test_render_health_accepts_its_exact_runtime_hostname(production_env, configured_hosts):
+    env = {
+        **production_env,
+        'DJANGO_ALLOWED_HOSTS': configured_hosts,
+        'DJANGO_CSRF_TRUSTED_ORIGINS': 'https://custom.example.invalid',
+        'RENDER_EXTERNAL_HOSTNAME': ' Service-123.onrender.com ',
+    }
+    script = """
+import django
+from django.conf import settings
+from django.db import connections
+from django.test import Client
+import os
+
+django.setup()
+expected_hosts = ['service-123.onrender.com']
+if os.environ['DJANGO_ALLOWED_HOSTS']:
+    expected_hosts.insert(0, 'custom.example.invalid')
+assert settings.ALLOWED_HOSTS == expected_hosts
+assert settings.CSRF_TRUSTED_ORIGINS == ['https://custom.example.invalid']
+client = Client()
+for host in expected_hosts:
+    result = client.get('/healthz/', HTTP_HOST=host)
+    assert result.status_code == 200 and result.content == b'ok\\n', (host, result.status_code)
+for host in ('other.onrender.com', 'service-123.onrender.com.invalid', 'localhost', 'versatoolbox-internal'):
+    assert client.get('/healthz/', HTTP_HOST=host).status_code == 400, host
+assert connections['default'].connection is None
+"""
+    result = subprocess.run([sys.executable, '-c', script],
+                            cwd=Path(__file__).resolve().parents[1], env=env, capture_output=True)
+    assert result.returncode == 0, result.stderr.decode(errors='replace')
+
+
+def test_non_render_ignores_platform_hostname(production_env):
+    env = {**production_env, 'RENDER': 'False', 'RENDER_EXTERNAL_HOSTNAME': 'service.onrender.com'}
+    result = subprocess.run(
+        [sys.executable, '-c',
+         "from django.conf import settings; assert settings.ALLOWED_HOSTS == ['deploy.example.invalid']"],
+        cwd=Path(__file__).resolve().parents[1], env=env, capture_output=True,
+    )
+    assert result.returncode == 0, result.stderr.decode(errors='replace')
 
 
 def test_release_guard_keeps_source_and_rejects_private_paths():
