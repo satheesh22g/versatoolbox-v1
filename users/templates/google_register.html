@@ -1,0 +1,10 @@
+{% extends 'versa_base.html' %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<section class="tool-panel auth-panel">
+<h1>Create an account</h1>
+<p>Use a Google account with a verified email address.</p>
+{% include 'google_button.html' %}
+<p>Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+</section>
+{% endblock %}

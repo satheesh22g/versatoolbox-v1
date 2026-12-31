@@ -1,0 +1,15 @@
+{% extends 'versa_base.html' %}
+{% block title %}Document Studio | PDF tools{% endblock %}
+{% block content %}
+<section class="tool-panel"><a href="/convertor/">Document Studio</a><h1>PDF tools</h1>
+<p>For merging, use the file list to set the merge order. For extraction and reordering, enter pages such as 3,1-2. Leave Pages blank to use all pages.</p>
+<form method="post" enctype="multipart/form-data" data-document-conversion>{% csrf_token %}{{ form.as_p }}
+{% include 'file-upload.html' with name='files' accept='application/pdf' formats='PDF' multiple=True max_files=10 orderable=True %}
+<p data-document-status role="status"></p>
+<button type="submit" data-process-label="Process PDF">Process and download PDF</button>
+</form>
+{% include 'file-download-result.html' %}
+{% if info %}<h2>Document information</h2><p>{{ info.pages }} pages · {{ info.size|filesizeformat }}</p><dl class="key-values">{% for key,value in info.metadata.items %}{% if value %}<dt>{{ key|title }}</dt><dd>{{ value }}</dd>{% endif %}{% endfor %}</dl>{% endif %}
+</section>
+{% endblock %}
+

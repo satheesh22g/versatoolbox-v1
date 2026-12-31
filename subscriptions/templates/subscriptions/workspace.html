@@ -1,0 +1,94 @@
+{% extends 'versa_base.html' %}
+{% load static l10n %}
+{% block title %}Subscriptions{% endblock %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'css/subscriptions.css' %}">{% endblock %}
+{% block content %}
+<header class="page-heading subs-heading">
+<div class="studio-heading"><span class="glyph" style="--tone:#2dd4bf"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16v12H4zM4 11h16M8 15h4M8 4h8"/></svg></span><div><h1>Subscriptions</h1><p>Every payment, accounted for.</p></div></div>
+<a class="action subs-primary" href="{% url 'subscriptions:new' %}">Add subscription</a>
+</header>
+<nav class="workspace-tabs" aria-label="Subscriptions">{% for value,label in sections %}<a href="{% url 'subscriptions:workspace' value %}?currency={{ currency }}"{% if value == section %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% if section == 'overview' or section == 'calendar' or section == 'history' %}
+<nav class="subs-currency" aria-label="Currency">{% for code in currencies %}<a href="?currency={{ code }}{% if month %}&amp;month={{ month|date:'Y-m-d' }}{% endif %}{% if span %}&amp;span={{ span }}{% endif %}"{% if currency == code %} aria-current="true"{% endif %}>{{ code }}</a>{% endfor %}</nav>
+{% endif %}
+{% if section == 'overview' %}
+<div class="subs-summary">
+<div><span>Monthly recurring</span><strong>{{ currency }} {{ monthly|floatformat:"2g" }}</strong></div>
+<div><span>Due in 7 days</span><strong>{{ currency }} {{ week|floatformat:"2g" }}</strong></div>
+<div><span>Active subscriptions</span><strong>{{ renewals|length }}</strong></div>
+<div><span>Annual projection</span><strong>{{ currency }} {{ yearly|floatformat:"2g" }}</strong></div>
+<div><span>Remaining this month</span><strong>{{ currency }} {{ remaining|floatformat:"2g" }}</strong></div>
+</div>
+<div class="subs-overview">
+<section class="studio-panel subs-spotlight"><h2>Next payment</h2>
+{% if spotlight %}
+{% with item=spotlight.item %}
+<div class="subs-service">{% include 'subscriptions/icon.html' %}<div><h3>{{ item.name }}</h3><span>{{ item.get_category_display }} · {{ item.automatic|yesno:"Automatic,Manual" }}</span></div></div>
+<p class="subs-amount">{{ currency }} {{ item.amount }}</p>
+<p>Next renewal <strong>{{ item.next_due|date:'j F Y' }}</strong> <span class="subs-status {{ spotlight.urgency }}">{{ spotlight.label }}</span></p>
+<progress value="{{ spotlight.progress }}" max="100" aria-label="Billing cycle elapsed for {{ item.name }}"></progress>
+<div class="inline-actions"><a class="action subs-primary" href="{% url 'subscriptions:pay' item.pk %}">Mark as paid</a><a class="action" href="{% url 'subscriptions:detail' item.pk %}#reminder" data-open-dialog="subscription-reminder">Remind me</a></div>
+<dialog class="subs-remind-dialog" id="subscription-reminder" aria-labelledby="subscription-reminder-title">
+<div class="dialog-bar"><h2 id="subscription-reminder-title">Remind me</h2><form method="dialog"><button type="submit">Close</button></form></div>
+<div class="subs-remind-body"><p>{{ item.name }} · {{ item.currency }} {{ item.amount }} · {{ item.next_due|date:'j F Y' }}</p>
+{% include 'subscriptions/reminder-form.html' %}</div></dialog>
+{% endwith %}
+{% else %}<p>No active subscriptions in {{ currency }}.</p><a class="action" href="{% url 'subscriptions:new' %}">Add your first subscription</a>{% endif %}
+</section>
+<section class="studio-panel subs-timeline"><div class="subs-panel-header"><div><h2>Payment timeline</h2><p>{{ currency }} {{ timeline_total|floatformat:"2g" }} upcoming</p></div><nav class="subs-currency" aria-label="Timeline range">{% for option in spans %}<a href="?currency={{ currency }}&amp;span={{ option }}"{% if span == option %} aria-current="true"{% endif %}>{{ option }}d</a>{% endfor %}</nav></div>
+{% if timeline %}
+<div class="subs-plot-scroll" tabindex="0" role="region" aria-label="Chronological payment timeline. Scroll for later dates.">
+<div class="subs-plot" style="--days:{{ timeline_days }}; --plot-width: {% if span == 7 %}740{% elif span == 15 %}1250{% else %}2300{% endif %}px">
+<div class="subs-plot-axis"></div><span class="subs-today">Today</span><span class="subs-range-end">{{ range_end|date:'j M' }}</span>
+{% for marker in timeline %}
+<div class="subs-marker" style="--day:{{ marker.position }}">
+<span class="subs-marker-date">{{ marker.day|date:'j M' }}</span>
+{% for item in marker.items %}<a class="subs-marker-event cat-{{ item.category }}" href="{% url 'subscriptions:detail' item.pk %}"><strong>{{ item.name }}</strong><span>{{ currency }} {{ item.amount }}</span></a>{% endfor %}
+</div>{% endfor %}
+</div></div>
+{% else %}<p>No renewals scheduled in this range. Check the renewal list for overdue payments.</p>{% endif %}
+</section>
+</div>
+<div class="subs-overview subs-lower">
+<section class="studio-panel"><h2>Upcoming renewals</h2>
+{% for row in renewals %}{% with item=row.item %}
+<article class="subs-renewal">{% include 'subscriptions/icon.html' %}<div><a href="{% url 'subscriptions:detail' item.pk %}"><strong>{{ item.name }}</strong></a><small>{{ item.next_due|date:"j M Y" }} · {{ item.get_cycle_display }}{% if row.trial %} · {{ row.trial }}{% endif %}</small></div><div class="subs-renewal-amount"><strong>{{ currency }} {{ item.amount }}</strong><small class="subs-status {{ row.urgency }}">{{ row.label }}</small></div><progress value="{{ row.progress }}" max="100" aria-label="Billing cycle elapsed for {{ item.name }}"></progress></article>
+{% endwith %}{% empty %}<p>No upcoming renewals in {{ currency }}.</p>{% endfor %}
+</section>
+<section class="studio-panel"><h2>Spending breakdown</h2><p>Confirmed this month <strong>{{ currency }} {{ actual|floatformat:"2g" }}</strong></p>
+<h3>Monthly projection by category</h3><dl class="key-values">{% for name,value in categories %}<dt>{{ name }}</dt><dd>{{ currency }} {{ value|floatformat:"2g" }}</dd>{% empty %}<dt>No active recurring costs.</dt>{% endfor %}</dl></section>
+</div>
+{% elif section == 'list' %}
+<section class="studio-panel"><h2>Your subscriptions</h2>{% for item in items %}
+<article class="subs-renewal">{% include 'subscriptions/icon.html' %}<div><a href="{% url 'subscriptions:detail' item.pk %}"><strong>{{ item.name }}</strong></a><small>{{ item.get_category_display }} · {{ item.get_cycle_display }}{% if item.demo_key %} · Demo{% endif %}</small></div><div class="subs-renewal-amount"><strong>{{ item.currency }} {{ item.amount }}</strong><small>{{ item.get_status_display }}</small></div></article>
+{% empty %}<p>No subscriptions yet.</p>{% endfor %}
+{% if archived %}<details><summary>Archived</summary><ul>{% for item in archived %}<li><a href="{% url 'subscriptions:detail' item.pk %}">{{ item.name }}</a></li>{% endfor %}</ul></details>{% endif %}</section>
+{% elif section == 'calendar' %}
+<section class="studio-panel"><div class="subs-panel-header"><h2>{{ month|date:"F Y" }}</h2><nav class="subs-currency" aria-label="Calendar month"><a href="?currency={{ currency }}&amp;month={{ previous_month|date:'Y-m-d' }}">Previous</a><a href="?currency={{ currency }}&amp;month={{ next_month|date:'Y-m-d' }}">Next</a></nav></div>
+<div class="subs-calendar" aria-label="Monthly calendar">
+{% for name in 'MTWTFSS' %}<div class="subs-weekday" aria-hidden="true">{{ name }}</div>{% endfor %}
+{% for week in calendar_weeks %}{% for cell in week %}
+<a class="subs-day{% if not cell.current %} muted{% endif %}" href="?currency={{ currency }}&amp;month={{ month|date:'Y-m-d' }}&amp;day={{ cell.date|date:'Y-m-d' }}#calendar-day" aria-label="{{ cell.date|date:'l j F' }}, {{ cell.events|length }} events"{% if cell.date == selected %} aria-current="date"{% endif %}><strong>{{ cell.date|date:'j' }}</strong>{% for event in cell.events %}<span class="cat-{{ event.item.category }}">{{ event.item.name }} · {{ event.status }}</span>{% endfor %}</a>
+{% endfor %}{% endfor %}
+</div>
+<div class="subs-agenda">{% for day,events in agenda %}<h3>{{ day|date:'D j M' }}</h3>{% include 'subscriptions/events.html' %}{% empty %}<p>No events this month.</p>{% endfor %}</div>
+<h3 id="calendar-day">{{ selected|date:'j F Y' }}</h3>{% include 'subscriptions/events.html' with events=selected_events %}
+</section>
+{% elif section == 'history' %}
+<section class="studio-panel"><h2>Confirmed spending by month</h2>
+<ul class="subs-history-bars">{% for month,value in history_values %}<li><span>{{ month|date:'M Y' }}</span><meter min="0" max="{{ history_max|unlocalize }}" value="{{ value|unlocalize }}" aria-label="{{ month|date:'F Y' }} spending"></meter><strong>{{ currency }} {{ value|floatformat:"2g" }}</strong></li>{% endfor %}</ul></section>
+<section class="studio-panel"><h2>Payment history</h2>
+<form method="get" class="inline-actions workspace-filter"><input type="hidden" name="currency" value="{{ currency }}"><label>Subscription<select name="subscription"><option value="">All</option>{% for item in items %}<option value="{{ item.pk }}"{% if item.pk|stringformat:"s" == item_id %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label><label>From <input name="start" type="date" value="{{ start|date:'Y-m-d' }}"></label><label>To <input name="end" type="date" value="{{ end|date:'Y-m-d' }}"></label><button type="submit">Apply</button></form>
+{% for payment in payments %}
+<article class="subs-renewal"><div><a href="{% url 'subscriptions:detail' payment.subscription_id %}"><strong>{{ payment.subscription.name }}</strong></a><small>Expected {{ payment.expected|date:'j M Y' }} · Paid {{ payment.paid_on|date:'j M Y' }}{% if payment.expense_id %} · <a href="{% url 'edit_expense' payment.expense_id %}">Money Manager</a>{% endif %}</small></div><div class="subs-renewal-amount"><strong>{{ payment.currency }} {{ payment.amount }}</strong><small>{% if payment.voided %}Reversed{% else %}Paid{% endif %}{% if payment.currency == payment.subscription.currency and payment.amount != payment.subscription.amount %} · Current price {{ payment.subscription.amount }}{% endif %}</small></div>
+{% if not payment.voided %}<details><summary>Correct payment</summary><form method="post" action="{% url 'subscriptions:reverse' payment.pk %}">{% csrf_token %}<p>Restore the original renewal and remove its linked expense if unchanged.</p><button type="submit">Reverse confirmation</button></form></details>{% endif %}
+</article>{% empty %}<p>No payments match these filters.</p>{% endfor %}
+</section>
+{% if price_changes %}<section class="studio-panel"><h2>Price changes</h2>
+<ul class="plain-list">{% for change in price_changes %}<li><a href="{% url 'subscriptions:detail' change.subscription_id %}">{{ change.subscription.name }}</a> · {{ change.changed_on|date:'j M Y' }} · {{ change.previous_currency }} {{ change.previous_amount }} to {{ change.currency }} {{ change.amount }}</li>{% endfor %}</ul></section>{% endif %}
+{% else %}
+<section class="studio-panel"><h2>In-app reminders</h2><p>Reminders appear when you open VersaToolbox. They are only delivered inside the app.</p>
+{% for alert in alerts %}{% include 'subscriptions/notification.html' %}{% empty %}{% if not trip_notifications %}<p>No current reminders.</p>{% endif %}{% endfor %}
+{% for alert in trip_notifications %}{% include 'trips/alert.html' %}{% endfor %}</section>
+{% endif %}
+{% endblock %}

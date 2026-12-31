@@ -1,0 +1,3 @@
+<article class="subs-alert"><a href="{% url 'trips:workspace' alert.trip_id 'overview' %}"><strong>{{ alert.trip.name }}</strong></a>
+<p>{{ alert.label }} · {{ alert.occurrence|date:'j M Y' }} · {{ alert.read|yesno:'Read,Unread' }}</p>
+<form class="inline-actions" method="post" action="{% url 'trips:notification' alert.pk %}">{% csrf_token %}{% if not alert.read %}<button class="quiet" name="action" value="read">Mark as read</button>{% endif %}<button class="quiet" name="action" value="dismiss">Dismiss</button></form></article>

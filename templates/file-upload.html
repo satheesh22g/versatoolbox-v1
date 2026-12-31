@@ -1,0 +1,10 @@
+<div class="upload-zone" data-limit="{{ upload_limit }}" data-max-files="{% if multiple %}{{ max_files|default:20 }}{% else %}1{% endif %}">
+<label for="tool-file">Choose files or drop them here</label>
+<small id="upload-help">{{ formats }} · {{ upload_limit|filesizeformat }} total{% if multiple %}, up to {{ max_files|default:20 }} files{% endif %}</small>
+<input id="tool-file" type="file" name="{{ name }}" accept="{{ accept }}" aria-describedby="upload-help" required{% if multiple %} multiple{% endif %}>
+<span role="status"></span>{% if orderable %}<ol class="upload-order" aria-label="File order"></ol>{% endif %}
+<button type="button" data-clear hidden>Remove selection</button>
+</div>
+{% include 'file-privacy.html' %}
+
+

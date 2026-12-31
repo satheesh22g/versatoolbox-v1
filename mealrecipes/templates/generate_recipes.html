@@ -1,0 +1,6 @@
+{% extends 'versa_base.html' %}
+{% block title %}Recipe Studio{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Recipe Studio</h1><p>Find a recipe using an ingredient you have.</p></div><a class="action" href="{% url 'saved_recipes' %}">My recipes</a></div>
+{% include 'recipe-search.html' %}
+{% endblock %}

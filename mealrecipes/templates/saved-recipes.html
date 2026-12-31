@@ -1,0 +1,5 @@
+{% extends 'versa_base.html' %}
+{% block title %}My recipes · Recipe Studio{% endblock %}
+{% block content %}<div class="page-heading"><h1>My recipes</h1><div class="inline-actions"><a class="action" href="{% url 'recipe_create' %}">Create recipe</a><a class="action" href="{% url 'generate_recipes' %}">Discover by ingredient</a></div></div>
+<form method="get" class="inline-actions"><label>Recipe or cuisine <input type="search" name="q" value="{{ term }}"></label><label><input type="checkbox" name="vegetarian" value="1"{% if request.GET.vegetarian %} checked{% endif %}> Vegetarian</label><button type="submit">Filter</button></form>
+<div class="record-grid">{% for recipe in recipes %}<article class="record"><h2><a href="{% url 'recipe_detail' recipe.pk %}">{{ recipe.name }}</a></h2><p>{{ recipe.cuisine }} · {{ recipe.servings }} servings{% if recipe.vegetarian %} · Vegetarian{% endif %}</p></article>{% empty %}<p>No recipes match this selection.</p>{% endfor %}</div>{% endblock %}

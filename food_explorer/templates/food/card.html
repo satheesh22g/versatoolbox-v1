@@ -1,0 +1,60 @@
+{% load l10n %}
+{% with item=row.restaurant rating=row.rating %}
+<article class="studio-panel food-card" data-food-card data-source="{{ item.source }}" data-distance="{{ row.km|default_if_none:""|unlocalize }}">
+  <p class="food-feature" data-best-match hidden>Your Best Match</p>
+  <p class="food-alternative" data-trade-off hidden></p>
+  <header class="food-card-head">
+    <span class="food-category-icon" data-category="{{ item.category }}">{% include 'food/card_icon.html' with icon=item.category %}</span>
+    <div class="food-card-identity">
+      <span class="food-kind">{{ item.get_category_display }}{% if item.source == 'demo' %} · Fictional{% endif %}</span>
+      <h2>{{ item.name }}</h2>
+      {% if row.locality %}<p>{{ row.locality }}</p>{% endif %}
+    </div>
+  </header>
+  {% include 'food/card_metrics.html' %}
+  {% if item.status == 'active' %}
+  <div class="food-card-actions">
+    {% if row.selection and request.user.is_authenticated %}
+      <form method="post" action="{% url 'food:select_google' %}">
+        {% csrf_token %}<input type="hidden" name="selection" value="{{ row.selection }}">
+        <button class="food-card-primary" type="submit" name="action" value="rate">Rate experience</button>
+        {% if item.source != 'demo' %}{% include 'food/card_icon_button.html' with icon='directions' %}{% endif %}
+        {% include 'food/card_icon_button.html' with icon='save' %}
+      </form>
+    {% else %}
+      {% if request.user.is_authenticated %}<a class="action food-card-primary" data-food-rate href="{% url 'food:rate' item.pk %}">Rate experience</a>
+      {% else %}<a class="action food-card-primary" href="{% url 'login' %}{% if row.detail %}?next={{ row.detail|urlencode }}{% endif %}">Sign in to rate</a>{% endif %}
+      {% if item.source != 'demo' %}{% include 'food/card_icon_button.html' with icon='directions' %}{% endif %}
+      {% if request.user.is_authenticated %}
+        <form method="post" data-food-save action="{% url 'food:save' item.pk %}">
+          {% csrf_token %}{% include 'food/card_icon_button.html' with icon='save' %}
+        </form>
+      {% else %}
+        <a class="action food-icon-button" href="{% url 'login' %}" aria-label="Sign in to save {{ item.name }}" title="Sign in to save">{% include 'food/card_icon.html' with icon='save' %}</a>
+      {% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+  <footer class="food-card-footer">
+    {% if item.source == 'osm' %}<small><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></small>
+    {% elif item.source == 'google' %}{% include 'food/google_attribution.html' %}
+    {% elif item.source == 'community' %}<small>Community listing</small>{% endif %}
+    {% if item.address or row.detail %}
+    <details class="food-card-details">
+      <summary aria-label="Details for {{ item.name }}">Details</summary>
+      <div class="food-breakdown">
+        {% if item.address %}<p>{{ item.address }}</p>{% endif %}
+        {% if row.km != None %}<p>{{ row.km|floatformat:1 }} km straight-line</p>{% endif %}
+        {% if row.detail and not on_detail %}<a href="{{ row.detail }}">View restaurant page</a>
+        {% elif row.selection and request.user.is_authenticated %}
+          <form class="food-details-link" method="post" action="{% url 'food:select_google' %}">
+            {% csrf_token %}<input type="hidden" name="selection" value="{{ row.selection }}">
+            <button class="quiet" type="submit" name="action" value="detail">View restaurant page</button>
+          </form>
+        {% endif %}
+      </div>
+    </details>
+    {% endif %}
+  </footer>
+</article>
+{% endwith %}

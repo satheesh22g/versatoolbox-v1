@@ -1,0 +1,5 @@
+{% extends 'versa_base.html' %}
+{% block title %}Perfect score cooldown{% endblock %}
+{% block content %}
+<section class="tool-panel"><h1>Perfect score cooldown</h1><p>You achieved a perfect score recently. The cooldown lasts {{ cooldown_period.days }} days from the attempt.</p><a href="{% url 'quiz_list' %}">Back to quizzes</a></section>
+{% endblock %}

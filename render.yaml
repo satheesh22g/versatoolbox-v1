@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: versatoolbox
+    runtime: python
+    region: singapore
+    plan: free
+    autoDeployTrigger: "off"
+    healthCheckPath: /healthz/
+    buildCommand: bash scripts/render-build.sh
+    startCommand: poetry run gunicorn --config gunicorn.conf.py utility.wsgi:application
+    envVars:
+      - key: POETRY_VERSION
+        value: 2.5.3
+      - key: DJANGO_SETTINGS_MODULE
+        value: utility.production
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        sync: false
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DJANGO_TRUST_X_FORWARDED_PROTO
+        value: "True"
+      - key: DJANGO_SECURE_HSTS_SECONDS
+        value: "31536000"
+      - key: GOOGLE_ONLY_SIGN_IN
+        value: "True"
+      - key: GOOGLE_OAUTH_ENABLED
+        value: "True"
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: VERSATOOLBOX_DATABASE_POOLED_URL
+        sync: false
+      - key: VERSATOOLBOX_TEMP_ROOT
+        value: /tmp/versatoolbox-studio

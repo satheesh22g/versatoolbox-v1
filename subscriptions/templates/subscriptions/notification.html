@@ -1,0 +1,5 @@
+<article class="subs-alert"><a href="{% url 'subscriptions:detail' alert.subscription_id %}"><strong>{{ alert.subscription.name }}</strong></a>
+<p>{{ alert.subscription.currency }} {{ alert.subscription.amount }} · {{ alert.occurrence|date:"j M Y" }}{% if alert.read %} · Read{% else %} · Unread{% endif %}</p>
+<form class="inline-actions" method="post" action="{% url 'subscriptions:notification' alert.pk %}">{% csrf_token %}
+{% if not alert.read %}<button class="quiet" type="submit" name="action" value="read">Mark as read</button>{% endif %}
+<button class="quiet" type="submit" name="action" value="dismiss">Dismiss</button></form></article>

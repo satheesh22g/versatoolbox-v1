@@ -1,0 +1,24 @@
+{% extends 'versa_base.html' %}
+{% block title %}Word to PDF{% endblock %}
+{% block content %}
+<section class="tool-panel">
+<h1>Word to PDF</h1>
+{% if word_unavailable %}
+<p>Word conversion is unavailable on this server. Export the document as a PDF from Word or LibreOffice, then open it in Document Studio.</p>
+<a class="action" href="{% url 'pdf_studio' %}">Open PDF tools</a>
+{% else %}
+<p>Convert a DOCX file on a server with Microsoft Word installed.</p>
+{% if message %}<p role="alert">{{ message }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" data-document-conversion>
+{% csrf_token %}
+{% include 'file-upload.html' with name='files' accept='.docx' formats='DOCX' %}
+<p data-document-status role="status"></p>
+<button type="submit" data-process-label="Convert to PDF">Convert and download PDF</button>
+
+
+</form>
+{% include 'file-download-result.html' %}
+{% endif %}
+
+</section>
+{% endblock %}

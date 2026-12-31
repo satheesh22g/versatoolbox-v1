@@ -1,0 +1,1 @@
+<ul class="subs-events">{% for event in events %}<li class="cat-{{ event.item.category }}"><a href="{% url 'subscriptions:detail' event.item.pk %}">{{ event.item.name }}</a> · {{ event.status }}{% if event.amount %} · {{ event.currency|default:event.item.currency }} {{ event.amount }}{% endif %}</li>{% empty %}<li>No events on this date.</li>{% endfor %}</ul>

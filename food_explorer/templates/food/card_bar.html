@@ -1,0 +1,10 @@
+<div class="food-bar {{ dimension }}">
+  <span>{{ dimension|title }}</span>
+  {% if score != None %}
+    <meter min="0" max="100" value="{{ score|floatformat:'0u' }}" aria-label="{{ dimension|title }} score"></meter>
+    <strong aria-hidden="true">{{ score|floatformat:0 }}</strong>
+  {% else %}
+    <span class="food-bar-track" aria-hidden="true"></span>
+    <span class="food-bar-empty" aria-label="No published score">—</span>
+  {% endif %}
+</div>

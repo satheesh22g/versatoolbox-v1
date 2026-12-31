@@ -1,0 +1,5 @@
+{% extends 'versa_base.html' %}
+{% block title %}Workspace setup required{% endblock %}
+{% block content %}
+<section class="tool-panel"><h1>Workspace setup required</h1><p>This workspace needs a database update before it can open. Your records have not been changed.</p><p>Ask the administrator to back up the configured database and apply the pending Django migrations.</p><a class="action" href="{% url 'index' %}">Return to Overview</a></section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'versa_base.html' %}
+{% block title %}Quiz{% endblock %}
+{% block content %}
+<section class="tool-panel"><h1>{{ quiz.title }}</h1><p>{{ quiz.category }}</p><form method="post">{% csrf_token %}{% for question in questions %}<fieldset class="question"><legend>{{ forloop.counter }}. {{ question.text }}</legend>{% for option in question.option_set.all %}<label class="answer"><input type="radio" name="question_{{ question.id }}" value="{{ option.id }}"> {{ option.text }}</label>{% endfor %}</fieldset>{% empty %}<p>This quiz has no questions.</p>{% endfor %}<button type="submit">Submit answers</button></form></section>
+{% endblock %}

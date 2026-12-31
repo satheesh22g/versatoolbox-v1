@@ -1,0 +1,1 @@
+<small class="food-maps-credit"><span translate="no">Google Maps</span>{% for label,uri in item.provider_attributions %} · {% if uri %}<a href="{{ uri }}" rel="noopener noreferrer">{{ label }}</a>{% else %}{{ label }}{% endif %}{% endfor %}</small>

@@ -1,0 +1,5 @@
+{% extends 'versa_base.html' %}
+{% block title %}Unable to process request{% endblock %}
+{% block content %}
+<section class="tool-panel"><h1>Unable to process this request</h1><p role="alert">{{ error_message }}</p><a href="{% url 'index' %}">Back to toolbox</a></section>
+{% endblock %}

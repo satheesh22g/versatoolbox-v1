@@ -1,0 +1,34 @@
+<div data-match-state="{{ match.state|default:'unknown' }}" data-stale="{% if stale %}true{% else %}false{% endif %}">
+{% if match %}
+<template data-match-summary>{% include 'cricket-match-summary.html' %}</template>
+<div data-match-details>
+
+
+<h2>Innings scorecards</h2>{% for inning in innings %}
+<section class="record cricket-innings">
+<h2>Innings {% firstof inning.batting.inningsNumber inning.bowling.inningsNumber inning.partnerships.inningsNumber %}{% if inning.batting.teamName %} · {{ inning.batting.teamName }}{% endif %}</h2>
+{% if inning.batting %}
+<table><caption>Batting</caption><thead><tr><th scope="col">Batter</th><th scope="col">Dismissal</th><th scope="col">R</th><th scope="col">B</th><th scope="col">4s</th><th scope="col">6s</th></tr></thead><tbody>
+{% for player in inning.batting.playerDetails %}<tr><th scope="row">{{ player.playerName }}</th><td>{{ player.dismissal|default:"—" }}</td><td>{{ player.runs }}</td><td>{{ player.ballsFaced }}</td><td>{{ player.fours }}</td><td>{{ player.sixes }}</td></tr>{% endfor %}
+</tbody></table>
+{% if inning.batting.runs != None or inning.batting.extras %}<p><strong>Total:</strong> {{ inning.batting.runs|default_if_none:"Unavailable" }} {{ inning.batting.total }}{% if inning.batting.extras %} · Extras {{ inning.batting.extras }}{% endif %}</p>{% endif %}
+{% endif %}
+{% if inning.bowling %}<table><caption>Bowling · {{ inning.bowling.teamName }}</caption><thead><tr><th scope="col">Bowler</th><th scope="col">O</th><th scope="col">M</th><th scope="col">R</th><th scope="col">W</th><th scope="col">Econ</th></tr></thead><tbody>
+{% for player in inning.bowling.playerDetails %}<tr><th scope="row">{{ player.playerName }}</th><td>{{ player.overs }}</td><td>{{ player.maidens }}</td><td>{{ player.conceded }}</td><td>{{ player.wickets }}</td><td>{{ player.economyRate }}</td></tr>{% endfor %}
+</tbody></table>{% endif %}
+{% if inning.partnerships %}<details><summary>Partnerships</summary><ul>
+{% for pair in inning.partnerships.playerDetails %}<li>{{ pair.player1Name }} and {{ pair.player2Name }}: {{ pair.partnershipRuns }} runs ({{ pair.partnershipOvers }} overs)</li>{% endfor %}
+</ul></details>{% endif %}
+</section>
+{% empty %}<p>Player statistics are not available for this match yet.</p>{% endfor %}
+{% if rosters %}<details class="record"><summary>Teams and players</summary><div class="record-grid">
+{% for roster in rosters %}<section><h3>{{ roster.team.displayName }}</h3><ul>
+{% for player in roster.roster %}<li>{{ player.athlete.displayName }}{% if player.captain %} (captain){% endif %}</li>{% endfor %}
+</ul></section>{% endfor %}
+</div></details>{% endif %}
+{% if officials %}<details class="record"><summary>Match officials</summary><ul>{% for official in officials %}<li>{{ official.displayName }} · {{ official.position.displayName }}</li>{% endfor %}</ul></details>{% endif %}
+<p><a href="{{ match.official_url }}">Full match coverage on ESPNcricinfo</a></p>
+</div>{% else %}<div data-match-details><h1>Scorecard temporarily unavailable</h1><p><a href="{{ official_url }}">Open the match on ESPNcricinfo</a>.</p></div>
+{% endif %}
+</div>
+

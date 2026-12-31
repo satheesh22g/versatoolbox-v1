@@ -1,0 +1,17 @@
+{% extends 'versa_base.html' %}
+{% block breadcrumb %}{% endblock %}
+{% block content %}
+<section class="intro"><h1>Everyday tools. One place.</h1><p>Less effort. More possibilities.</p></section>
+{% include 'tool-search-field.html' with search_id='tool-search' search_label='Search tools' search_placeholder='Search tools' %}
+<div id="india-cricket" data-source="{% url 'cricket_india' %}" hidden></div>
+<div class="tool-filters" role="group" aria-label="Tool categories"><button type="button" data-category="All" aria-pressed="true">All</button>{% for category, tools in workspace_groups %}<button type="button" data-category="{{ category }}" aria-pressed="false">{{ category }}</button>{% endfor %}</div>
+<p id="tool-count" class="sr" role="status"></p>
+{% for category, tools in workspace_groups %}
+<section class="workspace-group" aria-labelledby="workspace-group-{{ forloop.counter }}">
+<h2 id="workspace-group-{{ forloop.counter }}">{{ category }}</h2>
+<div class="tool-grid">
+{% for tool in tools %}<a class="tool-card" href="{{ tool.url }}" data-tool="{{ category }}" data-keywords="{{ tool.keywords }}" style="--tone:{{ tool.color }}"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ tool.icon }}"/></svg></span><span class="tool-copy"><strong>{{ tool.name }}</strong><small>{{ tool.description }}{% if tool.login and not request.user.is_authenticated %} · Sign in required{% endif %}</small></span><span aria-hidden="true">↗</span></a>{% endfor %}
+</div></section>
+{% endfor %}
+<p id="no-tools" hidden>No matching tools. Try a different search or select All.</p>
+{% endblock %}

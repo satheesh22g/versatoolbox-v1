@@ -1,0 +1,14 @@
+{% extends 'versa_base.html' %}
+{% load l10n %}
+{% block title %}History · Nutrition Tracker{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Nutrition history</h1><p>Daily totals from {{ start }} to {{ end }}. Partial totals include only reported values.</p></div><a class="action" href="{% url 'c_index' %}">Food diary</a></div>
+<form class="inline-actions workspace-filter" method="get"><label>Through <input type="date" name="consume_date" value="{{ end_filter }}"></label><label>Period <select name="days"><option value="7">7 days</option><option value="30"{% if days == 30 %} selected{% endif %}>30 days</option></select></label><button type="submit">Apply</button></form>
+{% if history %}<section class="studio-panel"><h2>Calories by day</h2>
+<ul class="nutrition-chart">{% for row in series %}<li><span>{{ row.day|date:"j M" }}</span>
+{% if row.value.total != None %}<meter aria-label="Logged calories on {{ row.day }}" min="0" max="{{ row.max|unlocalize }}" value="{{ row.value.total|unlocalize }}"></meter><span>{{ row.value.total|floatformat:"-1" }} kcal{% if not row.value.complete %} · partial{% endif %}</span>
+{% elif row.value %}<span>Calories unavailable</span>{% else %}<span>No meals logged</span>{% endif %}</li>{% endfor %}</ul></section><div class="table-scroll" tabindex="0" role="region" aria-label="Daily nutrition"><table>
+<thead><tr><th scope="col">Date</th><th scope="col">Entries</th><th scope="col">Calories (kcal)</th><th scope="col">Protein (g)</th><th scope="col">Carbs (g)</th><th scope="col">Fat (g)</th><th scope="col">Fiber (g)</th><th scope="col">Sugar (g)</th><th scope="col">Sodium (mg)</th></tr></thead>
+<tbody>{% for date,count,totals in history %}<tr><th scope="row"><a href="{% url 'c_index' %}?consume_date={{ date|date:'Y-m-d' }}">{{ date }}</a></th><td>{{ count }}</td>{% for value in totals.values %}<td>{% if value.total != None %}{{ value.total|floatformat:2 }}{% if not value.complete %} <small>(partial)</small>{% endif %}{% else %}Unknown{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>{% else %}<p>No meals were logged in this period.</p>{% endif %}
+{% endblock %}

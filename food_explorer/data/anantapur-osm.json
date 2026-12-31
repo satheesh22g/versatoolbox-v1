@@ -1,0 +1,92 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.3.6",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-27T11:25:05Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 9379939363,
+      "lat": 14.6683365,
+      "lon": 77.5842462,
+      "tags": {
+        "addr:city": "Anantapur, Andhra Pradesh",
+        "addr:housenumber": "6-266-20",
+        "addr:street": "Ram Nagar Main Road",
+        "amenity": "cafe",
+        "name": "Infinity Cafe and Bistro"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10296494761,
+      "lat": 14.6588978,
+      "lon": 77.5813267,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "Pardise Restaurant"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13686145217,
+      "lat": 14.6801241,
+      "lon": 77.5986914,
+      "tags": {
+        "amenity": "cafe",
+        "name": "TFM Sky"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13686145293,
+      "lat": 14.6700959,
+      "lon": 77.5992228,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "palleturi Dosa"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13686238303,
+      "lat": 14.6726614,
+      "lon": 77.5905011,
+      "tags": {
+        "amenity": "cafe",
+        "name": "Amul ice cream"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13686307192,
+      "lat": 14.6669333,
+      "lon": 77.5942793,
+      "tags": {
+        "amenity": "restaurant",
+        "name": "Rithi fanily resturant"
+      }
+    },
+    {
+      "type": "way",
+      "id": 781793717,
+      "center": {
+        "lat": 14.7114149,
+        "lon": 77.6013295
+      },
+      "nodes": [
+        7299210875,
+        7299210876,
+        7299210877,
+        7299210878,
+        7299210875
+      ],
+      "tags": {
+        "amenity": "cafe",
+        "name": "Coffee Club"
+      }
+    }
+  ]
+}

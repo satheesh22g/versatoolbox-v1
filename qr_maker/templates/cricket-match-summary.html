@@ -1,0 +1,7 @@
+<section class="record cricket-hero"><p class="match-kicker">{% if match.state == 'in' %}<span class="cricket-live">Live</span>{% elif match.state == 'post' %}Result{% else %}Match preview{% endif %}</p><h1>{{ match.name|default:"Match scorecard" }}</h1>{% if match.description %}<p>{{ match.description }}</p>{% endif %}
+{% if stale %}<p role="status">Showing the last available scorecard.</p>{% endif %}
+{% if match.state != 'pre' %}{% include 'cricket-teams.html' with teams=match.teams %}{% endif %}
+{% if match.status %}<p class="cricket-status">{{ match.status }}</p>{% endif %}
+{% if match.venue %}<p>Venue: {{ match.venue }}</p>{% endif %}
+{% for note in notes %}<p>{% if note.type == 'toss' %}Toss: {% endif %}{{ note.text }}</p>{% endfor %}
+</section>

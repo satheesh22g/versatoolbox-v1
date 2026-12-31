@@ -1,0 +1,21 @@
+{% extends 'versa_base.html' %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<section class="tool-panel"><h1>Profile</h1><dl class="key-values"><dt>Username</dt><dd>{{ user.username }}</dd><dt>Email</dt><dd>{{ user.email }}</dd><dt>Last login</dt><dd>{{ user.last_login|default:"—" }}</dd></dl>
+<nav class="inline-actions" aria-label="Account actions">{% if not google_only_sign_in %}<a class="action" href="{% url 'password_change' %}">{% if user.has_usable_password %}Change password{% else %}Set password{% endif %}</a>{% endif %}<a class="action" href="{% url 'feedback' %}">Feedback</a><a class="action" href="{% url 'error_report' %}">Report an error</a>{% if user.is_staff %}<a class="action" href="{% url 'display_messages' %}">Contact messages</a><a class="action" href="{% url 'view_reports' %}">Reports</a><a class="action" href="{% url 'admin:index' %}">Django admin</a>{% endif %}{% if user.is_superuser %}<a class="action" href="{% url 'admin_user_management' %}">User management</a>{% endif %}</nav>
+</section>
+{% if google_oauth_enabled %}
+<section class="tool-panel"><h2>Connected accounts</h2>
+{% if google_account %}<p>Google · {{ google_account.extra_data.email }}</p>
+{% else %}<p>Connect the Google account with the same verified email address.</p>{% endif %}
+{% if user.has_usable_password and not google_only_sign_in %}
+<form class="stack" method="post" action="{% if google_account %}{% url 'google_disconnect' %}{% else %}{% url 'google_login' %}{% endif %}">
+{% csrf_token %}
+<input type="hidden" name="intent" value="connect">
+<label>Current VersaToolbox password <input name="password" type="password" autocomplete="current-password" required></label>
+<button type="submit">{% if google_account %}Disconnect Google{% else %}Connect Google{% endif %}</button>
+</form>
+{% elif google_account and not google_only_sign_in %}<p>Set a password to keep access before disconnecting Google.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

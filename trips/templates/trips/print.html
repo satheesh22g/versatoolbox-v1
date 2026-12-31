@@ -1,0 +1,17 @@
+{% extends 'versa_base.html' %}
+{% load static tz %}
+{% block title %}{{ trip.name }} · Printable itinerary{% endblock %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'css/trips.css' %}">{% endblock %}
+{% block content %}
+<article class="trip-print">
+<h1>{{ trip.name }}</h1><p>{{ trip.destination }} · {{ trip.start|date:'j M Y' }} – {{ trip.end|date:'j M Y' }}</p>
+<form class="inline-actions trip-print-controls"><label><input type="checkbox" name="private" value="1"{% if include_private %} checked{% endif %}> Include references and private notes</label><label><input type="checkbox" name="budget" value="1"{% if include_budget %} checked{% endif %}> Include budget</label><button>Apply print options</button><button type="button" data-print>Print / Save PDF</button></form>
+{% timezone trip.zone %}
+{% for day,items in days.items %}<section><h2>{{ day|date:'l, j F' }}</h2><ol>{% for item in items %}<li>{{ item.start_time|time:'H:i'|default:'Flexible' }} · {{ item.title }} {% if item.view_map %}<a href="{{ item.view_map }}">Map</a>{% endif %}{% if include_private %}<p>{{ item.notes }} {{ item.booking_reference }}</p>{% endif %}</li>{% endfor %}</ol></section>{% endfor %}
+<h2>Bookings</h2><ul>{% for item in bookings %}<li>{{ item.title }} · {{ item.starts|date:'j M H:i' }} · {{ item.get_status_display }}{% if include_private %}<p>{{ item.reference }} {{ item.notes }}</p>{% endif %}</li>{% endfor %}</ul>
+<h2>Places</h2><ul>{% for item in places %}<li>{{ item.title }} · <a href="{{ item.view_map }}">Map</a></li>{% endfor %}</ul>
+<h2>Packing</h2><ul>{% for item in packing %}<li>{{ item.title }} × {{ item.quantity }} · {{ item.packed|yesno:'Packed,Unpacked' }}</li>{% endfor %}</ul>
+{% if include_private %}<h2>Trip notes</h2>{% for item in trip.note_set.all %}<p><strong>{{ item.title }}</strong> · {{ item.body }}</p>{% endfor %}{% endif %}
+{% if include_budget %}<h2>Budget</h2><p>{{ trip.currency }} {{ trip.budget }} total · {{ finance.actual }} spent · {{ finance.remaining }} remaining</p>{% endif %}
+{% endtimezone %}
+</article>{% endblock %}

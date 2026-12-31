@@ -1,0 +1,30 @@
+{% extends 'versa_base.html' %}
+{% load static %}
+{% block title %}QR Studio{% endblock %}
+{% block page_assets %}<script defer src="{% static 'js/qr-studio.js' %}"></script>{% endblock %}
+{% block content %}
+{% include 'studio-heading.html' with title='QR Studio' description='Generate a QR code or scan an existing one.' %}
+<nav class="workspace-tabs studio-tabs" aria-label="QR Studio modes"><a href="#qr-generate" aria-current="page">Generate</a><a href="#qr-scan">Scan</a></nav>
+<div class="studio-split" id="qr-generate">
+<section class="studio-panel"><h2>Configure</h2><form method="post">
+{% csrf_token %}{{ form.non_field_errors }}
+<fieldset class="studio-choice"><legend>QR type</legend><div class="qr-type-grid">
+{% for value, label in form.kind.field.choices %}
+<label class="qr-type-tile"><input type="radio" name="kind" value="{{ value }}"{% if form.kind.value == value or not form.kind.value and value == 'text' %} checked{% endif %} required>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{% if value == 'url' %}M8 16l8-8M10 6l2-2a5 5 0 0 1 7 7l-2 2M14 18l-2 2a5 5 0 0 1-7-7l2-2{% elif value == 'wifi' %}M3 9a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0m-9 4a4 4 0 0 1 6 0m-3 3h.01{% elif value == 'contact' %}M3 5h18v14H3zM7 15c0-4 6-4 6 0m-1-5a2 2 0 1 1-4 0 2 2 0 0 1 4 0m3 0h3m-3 4h3{% elif value == 'email' %}M3 5h18v14H3zM3 6l9 7 9-7{% elif value == 'phone' %}M7 2h10v20H7zM10 18h4{% else %}M4 5h16M4 10h13M4 15h16M4 20h9{% endif %}"/></svg>
+<span>{{ label }}</span></label>
+{% endfor %}
+</div>{{ form.kind.errors }}</fieldset>
+{% for field in form %}{% if forloop.counter > 1 and forloop.counter <= 5 %}<div data-qr-field="{{ field.name }}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}
+<details class="studio-options"{% if form.foreground.errors or form.background.errors or form.size.errors or form.correction.errors %} open{% endif %}><summary>Advanced appearance</summary><div class="qr-advanced">{% for field in form %}{% if forloop.counter > 5 %}<div data-qr-field="{{ field.name }}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div></details>
+<button type="submit">Generate QR code</button>
+</form></section>
+<section class="studio-panel" aria-labelledby="qr-preview-heading"><h2 id="qr-preview-heading">Preview</h2>
+{% if code %}<div class="qr-preview-stage"><img id="qr-result" src="{{ code.png }}" alt="Generated QR code"></div>
+<div class="inline-actions qr-output-actions"><a class="action" download="versa-qr.png" href="{{ code.png }}">Download PNG</a><a class="action" download="versa-qr.svg" href="{{ code.svg }}">Download SVG</a><button type="button" id="copy-qr" hidden>Copy image</button></div><p role="status" id="qr-copy-status"></p>
+{% else %}<div class="studio-empty"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M9 9h6v6H9z"/></svg></span><strong>Ready when you are</strong><p>Choose a QR type and enter your content. The scannable code will appear here.</p></div>{% endif %}
+</section></div>
+<section class="studio-panel qr-scan-panel" id="qr-scan" hidden><h2>Scan a QR code</h2><p>Choose an image or use your camera. Scanning runs in your browser.</p><p id="qr-compat" role="status"></p>
+<div id="qr-scanner" hidden><div class="studio-upload"><label for="qr-image">QR image</label><input id="qr-image" type="file" accept="image/png,image/jpeg,image/webp"></div><button id="qr-camera" type="button">Start camera</button><video id="qr-video" muted playsinline hidden></video><pre id="qr-scan-result" class="text-result" role="status" hidden></pre></div>
+</section>
+{% endblock %}

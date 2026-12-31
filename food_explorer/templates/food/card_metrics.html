@@ -1,0 +1,24 @@
+{% load l10n %}{% with rating=row.rating item=row.restaurant %}
+<div data-food-metrics data-count="{{ rating.count }}" data-price="{% if rating.price %}{{ rating.price.2|unlocalize }}{% endif %}" data-median="{% if rating.price %}{{ rating.price.1|unlocalize }}{% endif %}" data-score="{{ rating.score|default_if_none:''|unlocalize }}" data-quality="{{ rating.dimensions.0|unlocalize }}" data-hygiene="{{ rating.dimensions.1|unlocalize }}" data-value="{{ rating.dimensions.2|unlocalize }}" data-rank="{{ rating.ranking.0|unlocalize }},{{ rating.ranking.1|unlocalize }},{{ rating.ranking.2|unlocalize }}">
+<div class="food-index"><span>QHV Index</span>
+{% if rating.score != None %}
+<details class="food-score"><summary aria-label="How the QHV score for {{ item.name }} is calculated">ⓘ</summary>
+<div class="food-breakdown"><h3>How we score</h3><div class="food-weight-swatch" aria-label="Quality 40%, hygiene 40%, value 20%"><span></span><span></span><span></span></div>
+{% for dimension,score,contribution in rating.bars %}<p>{{ dimension|title }} {{ score|floatformat:2 }} × {% if dimension == 'value' %}20{% else %}40{% endif %}% = <strong>{{ contribution|floatformat:4 }}</strong></p>{% endfor %}
+<p>QHV Index <strong>{{ rating.score|floatformat:4 }}/100</strong> · {{ rating.count }} contributors · {{ rating.confidence }}</p><p>Displayed QHV uses the community dimension averages. Recency affects recommendation ranking only.</p><p>No paid rankings. No imported Google ratings.</p><a href="{% url 'food:methodology' %}">Full methodology</a></div></details><strong>{{ rating.score|floatformat:0 }}<small>/100</small></strong>
+{% else %}<strong class="food-unrated" aria-label="Score unavailable">—</strong>{% endif %}
+</div>
+<div class="food-bars">
+{% for dimension,score,contribution in rating.bars %}
+  {% include 'food/card_bar.html' %}
+{% empty %}
+  {% include 'food/card_bar.html' with dimension='quality' %}
+  {% include 'food/card_bar.html' with dimension='hygiene' %}
+  {% include 'food/card_bar.html' with dimension='value' %}
+{% endfor %}
+</div>
+<div class="food-card-evidence">
+  {% if rating.count %}<span>{{ rating.count }} community rating{{ rating.count|pluralize }}</span>{% endif %}
+  {% if rating.price %}<span class="food-estimate"><strong>₹{{ rating.price.0|floatformat:0 }}–₹{{ rating.price.2|floatformat:0 }}</strong> est. per person</span>{% endif %}
+</div>
+</div>{% endwith %}

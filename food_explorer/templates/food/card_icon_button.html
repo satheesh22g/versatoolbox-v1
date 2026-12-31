@@ -1,0 +1,5 @@
+{% if icon == 'directions' %}
+<a class="action food-icon-button" href="{{ row.directions }}" target="_blank" rel="noopener noreferrer" aria-label="Directions to {{ item.name }}" title="Directions">{% include 'food/card_icon.html' %}</a>
+{% else %}
+<button class="quiet food-icon-button" type="submit" name="action" value="{{ row.saved|yesno:'remove,save' }}" aria-label="Save {{ item.name }}" aria-pressed="{{ row.saved|yesno:'true,false' }}" title="{{ row.saved|yesno:'Remove from saved,Save' }}">{% include 'food/card_icon.html' %}</button>
+{% endif %}

@@ -1,0 +1,22 @@
+{% extends 'versa_base.html' %}
+{% block title %}{{ match.name|default:"Cricket scorecard" }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'cricket' %}">← Cricket scores</a>
+<div id="match-summary">{% if match %}{% include 'cricket-match-summary.html' %}{% endif %}</div>
+<div class="cricket-toolbar">
+<div class="cricket-tabs" aria-label="Match sections" hidden><button type="button" id="score-tab" aria-controls="match-score">Scorecard</button><button type="button" id="commentary-tab" aria-controls="ball-commentary">Commentary</button></div>
+<button type="button" id="match-refresh">Refresh scores</button>
+</div>
+<p id="match-update-status" class="match-update-status" role="status"></p>
+<div class="cricket-layout" id="cricket-live-view" data-score-url="?view=live"
+     data-commentary-url="{% url 'cricket_commentary' league_id match_id %}">
+<div id="match-score">{% include 'cricket-scorecard-body.html' %}</div>
+<section class="record commentary-panel" id="ball-commentary" aria-labelledby="commentary-title">
+<h2 id="commentary-title">Ball by ball</h2>
+<p id="commentary-status" role="status">Loading commentary…</p>
+<div id="commentary-feed"></div>
+<noscript><a href="{% url 'cricket_commentary' league_id match_id %}">Read commentary</a></noscript>
+</section>
+</div>
+{% endblock %}
+

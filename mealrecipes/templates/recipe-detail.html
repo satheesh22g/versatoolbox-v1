@@ -1,0 +1,15 @@
+{% extends 'versa_base.html' %}
+{% block title %}{{ recipe.name }} · Recipe Studio{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ recipe.name }}</h1><p>{{ recipe.cuisine }}{% if recipe.minutes %} · {{ recipe.minutes }} minutes{% endif %}</p></div><a class="action" href="{% url 'recipe_edit' recipe.pk %}">Edit recipe</a></div>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="get" class="inline-actions"><label>Servings <input type="number" name="servings" min="1" max="100" value="{{ servings }}" required></label><button type="submit">Scale</button></form>
+<div class="record-grid">
+<section class="record"><h2>Shopping list</h2><ul class="plain-list" id="recipe-shopping">{% for ingredient,quantity,snapshot in entries %}<li>{{ ingredient.food.name }} · {{ quantity|floatformat:3 }} {{ ingredient.unit }}</li>{% endfor %}</ul><button type="button" data-copy="recipe-shopping" hidden>Copy shopping list</button><span id="copy-status" role="status"></span></section>
+<section class="record"><h2>Nutrition for {{ servings }} serving{{ servings|pluralize }}</h2><p>Estimates depend on ingredient preparation and the available reference values.</p>
+{% include 'nutrition-values.html' with values=totals only %}
+{% if servings != 1 and per_serving %}<details><summary>Per serving</summary>{% include 'nutrition-values.html' with values=per_serving only %}</details>{% endif %}</section>
+</div>
+{% if recipe.instructions %}<section class="record"><h2>Preparation</h2><p class="preserve-text">{{ recipe.instructions }}</p></section>{% endif %}
+{% if entries %}<form method="post" class="inline-actions">{% csrf_token %}<input type="hidden" name="servings" value="{{ servings }}"><label>Meal <select name="meal"><option value="">Unassigned</option><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack">Snack</option></select></label><button type="submit">Log {{ servings }} serving{{ servings|pluralize }} in Nutrition Tracker</button></form>{% endif %}
+{% endblock %}

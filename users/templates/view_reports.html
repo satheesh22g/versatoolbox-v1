@@ -1,0 +1,5 @@
+{% extends 'versa_base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1><nav aria-label="Report sections" class="inline-actions"><a class="action" href="#feedback">Feedback</a><a class="action" href="#errors">Error reports</a></nav><section id="feedback"><h2>Feedback</h2><div class="record-grid">{% for item in feedbacks %}<article class="record"><h3>{{ item.user.username|default:item.name }}</h3><p>Rating {{ item.rating }} · #{{ item.id }}</p><p class="preserve-text">{{ item.message }}</p></article>{% empty %}<p>No feedback submitted.</p>{% endfor %}</div></section><section id="errors"><h2>Error reports</h2><div class="record-grid">{% for report in error_reports %}<article class="record"><h3>{{ report.name }}</h3><p>{{ report.user.username }} · #{{ report.id }}</p><p class="preserve-text">{{ report.error_message }}</p>{% if report.screenshot %}<a href="{% url 'report_screenshot' report.id %}">Download screenshot</a>{% endif %}</article>{% empty %}<p>No error reports submitted.</p>{% endfor %}</div></section>
+{% endblock %}

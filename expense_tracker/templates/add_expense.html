@@ -1,0 +1,3 @@
+{% extends 'versa_base.html' %}
+{% block title %}Transaction · Money Manager{% endblock %}
+{% block content %}<section class="tool-panel"><h1>{% if editing %}Edit{% else %}Add{% endif %} transaction</h1><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save transaction</button></form><p><a href="{% url 'expense_list' %}">Back to Money Manager</a></p></section>{% endblock %}

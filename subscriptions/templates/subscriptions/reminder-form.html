@@ -1,0 +1,5 @@
+<p>Reminders appear in the notification bell when you open VersaToolbox.</p>
+<form method="post" action="{% url 'subscriptions:reminder' item.pk %}">{% csrf_token %}
+<label><input type="checkbox" name="enabled"{% if item.reminder_days != None %} checked{% endif %}> Enable reminder</label>
+<label>Remind <select name="days">{% for value,label in reminder_choices %}<option value="{{ value }}"{% if value == item.reminder_days or item.reminder_days == None and value == 3 %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<div><button type="submit">Save reminder</button></div></form>

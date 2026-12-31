@@ -1,0 +1,6 @@
+{% extends 'versa_base.html' %}
+{% block title %}Contact messages{% endblock %}
+{% block notifications %}{% endblock %}
+{% block content %}
+<h1>Contact messages</h1><div class="record-grid">{% for message in messages %}<article class="record"><details><summary><strong>{{ message.subject }}</strong> <span data-read-state>{% if message.read %}Read{% else %}Unread{% endif %}</span></summary><p>{{ message.name }} · {{ message.email }} · {{ message.sent_at }}</p><p class="preserve-text">{{ message.message }}</p>{% if not message.read %}<form method="post" action="{% url 'mark_as_read' message.id %}" data-mark-read>{% csrf_token %}<button type="submit">Mark as read</button></form>{% endif %}</details><p role="status" data-message-status></p></article>{% empty %}<p>No contact messages.</p>{% endfor %}</div>
+{% endblock %}

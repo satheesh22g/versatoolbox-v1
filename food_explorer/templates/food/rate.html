@@ -1,0 +1,10 @@
+{% extends 'versa_base.html' %}
+{% load static %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'css/food-explorer.css' %}"><script src="{% static 'js/food-explorer.js' %}" defer></script>{% endblock %}
+{% block title %}Rate {{ item.name }}{% endblock %}
+{% block content %}
+<section class="tool-panel food-rate"><h1>Rate {{ item.name }}</h1>
+{% include 'food/experience_form.html' %}
+{% if item.source == 'google' %}{% include 'food/google_attribution.html' %}{% endif %}
+</section>
+{% endblock %}

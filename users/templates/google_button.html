@@ -1,0 +1,12 @@
+<form method="post" action="{% url 'google_login' %}">
+{% csrf_token %}
+<button class="google-sign-in" type="submit">
+<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+<path fill="#4285F4" d="M43.61 24.46c0-1.36-.12-2.66-.35-3.92H24v7.42h11a9.4 9.4 0 0 1-4.08 6.16v5h6.6c3.86-3.56 6.09-8.8 6.09-14.66z"/>
+<path fill="#34A853" d="M24 44c5.51 0 10.13-1.83 13.51-4.88l-6.6-5c-1.83 1.2-4.18 1.93-6.91 1.93-5.32 0-9.84-3.59-11.45-8.42H5.74v5.15A20 20 0 0 0 24 44z"/>
+<path fill="#FBBC05" d="M12.55 27.63a12 12 0 0 1 0-7.26v-5.15H5.74a20 20 0 0 0 0 17.56z"/>
+<path fill="#EA4335" d="M24 11.95c3 0 5.69 1.03 7.81 3.06l5.85-5.85A19.26 19.26 0 0 0 24 4 20 20 0 0 0 5.74 15.22l6.81 5.15c1.61-4.83 6.13-8.42 11.45-8.42z"/>
+</svg>
+Continue with Google
+</button>
+</form>

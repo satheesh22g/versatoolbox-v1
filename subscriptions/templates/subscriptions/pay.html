@@ -1,0 +1,5 @@
+{% extends 'versa_base.html' %}
+{% block title %}Confirm payment · {{ item.name }}{% endblock %}
+{% block content %}<section class="tool-panel"><h1>Confirm payment</h1><p>{{ item.name }} · {{ item.currency }} · Expected {{ item.next_due|date:'j F Y' }}</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<div class="inline-actions"><button type="submit">Confirm payment</button><a class="action" href="{% url 'subscriptions:detail' item.pk %}">Back</a></div></form>
+</section>{% endblock %}

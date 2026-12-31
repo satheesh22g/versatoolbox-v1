@@ -1,0 +1,19 @@
+{% extends 'versa_base.html' %}
+{% block title %}Text comparison · Document Studio{% endblock %}
+{% block content %}
+<div class="page-heading">
+<div><h1>Compare pasted text</h1><p>Check sequence similarity between two passages.</p></div>
+<a class="action" href="{% url 'plagiarism_check' %}">Compare a file to the local corpus</a>
+</div>
+<section class="studio-panel">
+<form method="post">
+{% csrf_token %}
+<div class="studio-split">
+<div>{{ form.text.label_tag }}{{ form.text.errors }}{{ form.text }}</div>
+<div>{{ form.comparison.label_tag }}{{ form.comparison.errors }}{{ form.comparison }}</div>
+</div>
+<div><button type="submit">Compare text</button></div>
+</form>
+{% if similarity != None %}<p role="status"><strong>{{ similarity }}% sequence similarity.</strong> Similarity alone does not establish plagiarism.</p>{% endif %}
+</section>
+{% endblock %}

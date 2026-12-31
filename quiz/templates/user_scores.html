@@ -1,0 +1,5 @@
+{% extends 'versa_base.html' %}
+{% block title %}Quiz scores{% endblock %}
+{% block content %}
+<section class="tool-panel"><h1>Quiz scores{% if user_scores %} · {{ user_scores.0.user.username }}{% endif %}</h1><table><thead><tr><th scope="col">Quiz</th><th scope="col">Score</th></tr></thead><tbody>{% for score in user_scores %}<tr><th scope="row">{{ score.quiz.title }}</th><td>{{ score.score }}</td></tr>{% empty %}<tr><td colspan="2">No attempts yet.</td></tr>{% endfor %}</tbody></table><p><a href="{% url 'leaderboard' %}">Back to leaderboard</a></p></section>
+{% endblock %}

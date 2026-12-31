@@ -1,0 +1,14 @@
+{% extends 'versa_base.html' %}
+{% load static %}
+{% block title %}{% if item %}Edit subscription{% else %}Add subscription{% endif %}{% endblock %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'css/subscriptions.css' %}">{% endblock %}
+{% block content %}
+<section class="tool-panel subs-form">
+<h1>{% if item %}Edit subscription{% else %}Add subscription{% endif %}</h1>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}
+<div class="subs-form-grid">{% for field in form.visible_fields %}{% if forloop.counter <= 5 %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div>
+<details{% if form.errors %} open{% endif %}><summary>Advanced options</summary><div class="subs-form-grid">{% for field in form.visible_fields %}{% if forloop.counter > 5 %}
+<div>{% if field.name == 'automatic' %}<label>{{ field }} Automatic renewal</label>{% else %}{{ field.label_tag }}{{ field }}{% endif %}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endif %}{% endfor %}</div></details>
+<div class="inline-actions"><button type="submit">Save subscription</button><a class="action" href="{% url 'subscriptions:home' %}">Back to overview</a></div>
+</form></section>
+{% endblock %}

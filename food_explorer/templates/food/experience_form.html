@@ -1,0 +1,13 @@
+<form method="post" action="{% url 'food:rate' item.pk %}" class="food-rate" data-food-experience>
+{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form.visible_fields %}{% if forloop.counter <= 3 %}
+<fieldset class="food-segment-field {{ field.name }}"><legend>{{ field.label }}</legend>{{ field.errors }}
+<div class="food-segments" data-food-segments>{% for choice in field %}
+<label>{{ choice.tag }}<span aria-hidden="true">{{ forloop.counter }}</span><span class="sr">{{ choice.choice_label }}</span></label>
+{% endfor %}</div><p class="food-muted" data-food-description aria-live="polite">Select 1–5</p></fieldset>
+{% endif %}{% endfor %}
+<p class="food-muted">Hygiene reflects your observations, not an official inspection.</p>
+<p><strong>Your experience</strong> <output data-food-experience-score>Choose all three ratings</output></p>
+{{ form.spending.as_field_group }}
+<button type="submit">Submit My Experience</button>
+</form>

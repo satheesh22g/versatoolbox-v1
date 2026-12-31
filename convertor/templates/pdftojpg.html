@@ -1,0 +1,18 @@
+{% extends 'versa_base.html' %}
+{% block title %}PDF to Image{% endblock %}
+{% block content %}
+<section class="tool-panel">
+<h1>PDF to Image</h1><p>Download the pages of a PDF as a ZIP of JPEG images.</p>
+{% if message %}<p role="alert">{{ message }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" data-document-conversion>
+{% csrf_token %}
+{% include 'file-upload.html' with name='files' accept='application/pdf' formats='PDF' %}
+<p data-document-status role="status"></p>
+<button type="submit" data-process-label="Convert to images">Convert and download images</button>
+
+
+</form>
+{% include 'file-download-result.html' %}
+
+</section>
+{% endblock %}

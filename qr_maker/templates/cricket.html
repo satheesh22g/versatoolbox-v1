@@ -1,0 +1,26 @@
+{% extends 'versa_base.html' %}
+{% block title %}Cricket scores{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Cricket scores</h1><p>Live matches, upcoming fixtures, and recent results.</p></div><a class="action" href="{% url 'cricket' %}">Refresh</a></div>
+{% if stale %}<p role="status">Showing the last available scores.</p>{% endif %}
+{% if available %}
+<div class="cricket-board">
+{% for state, label, matches, empty in groups %}
+<section class="cricket-group cricket-group-{{ state }}" aria-labelledby="cricket-group-{{ state }}">
+<header><h2 id="cricket-group-{{ state }}">{% if state == 'in' %}<span class="cricket-live">{{ label }}</span>{% else %}{{ label }}{% endif %}</h2><span class="match-count">{{ matches|length }}</span></header>
+<div class="cricket-group-matches">{% for match in matches %}
+<article class="record cricket-match">
+{% if match.series %}<p>{{ match.series }}</p>{% endif %}
+<h3><a href="{% url 'cricket_scorecard' match.league_id match.id %}">{{ match.name }}</a></h3>
+{% if state != 'pre' %}{% include 'cricket-teams.html' with teams=match.teams %}{% endif %}
+{% if match.status %}<p{% if state == 'in' %} class="cricket-status"{% endif %}>{{ match.status }}</p>{% endif %}
+{% if match.venue %}<p>{{ match.venue }}</p>{% endif %}
+<a class="action" href="{% url 'cricket_scorecard' match.league_id match.id %}">{% if state == 'pre' %}Match details{% else %}Scorecard{% endif %}</a>
+</article>{% empty %}<p>{{ empty }}</p>{% endfor %}</div>
+</section>
+{% endfor %}
+</div>
+{% else %}
+<p role="status">Scores are temporarily unavailable. <a href="https://www.espncricinfo.com/live-cricket-score">Check ESPNcricinfo</a>.</p>
+{% endif %}
+{% endblock %}

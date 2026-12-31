@@ -1,0 +1,5 @@
+{% extends 'versa_base.html' %}
+{% block title %}Recipes{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Recipe Studio</h1><a class="action" href="{% url 'saved_recipes' %}">My recipes</a></div>{% include 'recipe-search.html' %}<div class="record-grid">{% for meal in detailed_meals %}<article class="record">{% if meal.strMealThumb %}<img class="recipe-image" src="{{ meal.strMealThumb }}" loading="lazy" alt="" width="320" height="180">{% endif %}<h2>{{ meal.strMeal }}</h2><p>{{ meal.strCategory }} {{ meal.strArea }}</p><details><summary>Ingredients and instructions</summary><ul>{% for ingredient, measure in meal.ingredients %}<li>{{ measure }} {{ ingredient }}</li>{% endfor %}</ul><p class="preserve-text">{{ meal.strInstructions }}</p>{% if meal.strYoutube %}<p><a href="{{ meal.strYoutube }}">Watch on YouTube</a></p>{% endif %}{% if meal.strSource %}<p><a href="{{ meal.strSource }}">Recipe source</a></p>{% endif %}</details></article>{% empty %}<p>No recipes matched those ingredients.</p>{% endfor %}</div>
+{% endblock %}

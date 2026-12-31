@@ -1,0 +1,26 @@
+{% extends 'versa_base.html' %}
+{% load static %}
+{% block title %}{{ item.name }} · Subscriptions{% endblock %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'css/subscriptions.css' %}">{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="subs-service">{% include 'subscriptions/icon.html' %}<div><h1>{{ item.name }}</h1><p>{{ item.get_category_display }}{% if item.demo_key %} · Demo record{% endif %}</p></div></div><a class="action" href="{% url 'subscriptions:edit' item.pk %}">Edit subscription</a></div>
+<div class="studio-split">
+<section class="studio-panel"><h2>Renewal</h2>
+<dl class="key-values"><dt>Cost</dt><dd>{{ item.currency }} {{ item.amount }}</dd><dt>Billing cycle</dt><dd>{{ item.get_cycle_display }}{% if item.cycle == 'custom' %} · Every {{ item.interval_days }} days{% endif %}</dd>
+<dt>Next payment</dt><dd>{{ item.next_due|date:'j F Y' }}{% if item.status == 'active' %} · {{ row.label }}{% endif %}</dd><dt>Status</dt><dd>{{ item.get_status_display }}</dd>
+<dt>Renewal method</dt><dd>{{ item.automatic|yesno:'Automatic,Manual' }}</dd>{% if item.trial_end %}<dt>Trial ends</dt><dd>{{ item.trial_end|date:'j F Y' }}</dd>{% endif %}
+{% if item.website %}<dt>Website</dt><dd><a href="{{ item.website }}" rel="noreferrer">{{ item.website }}</a></dd>{% endif %}
+{% if item.payment_method %}<dt>Payment method</dt><dd>{{ item.payment_method }}</dd>{% endif %}</dl>
+{% if item.notes %}<p class="preserve-text">{{ item.notes }}</p>{% endif %}
+{% if item.status == 'active' %}<a class="action subs-primary" href="{% url 'subscriptions:pay' item.pk %}">Mark as paid</a>{% endif %}
+{% if item.status != 'archived' %}<details><summary>Manage status</summary>
+<form method="post" action="{% url 'subscriptions:state' item.pk %}" class="inline-actions">{% csrf_token %}
+{% if item.status == 'active' %}<button type="submit" name="status" value="paused">Pause</button>{% elif item.status == 'paused' %}<button type="submit" name="status" value="active">Resume</button>{% endif %}
+{% if item.status == 'active' or item.status == 'paused' %}<button type="submit" name="status" value="cancelled">Cancel subscription</button>{% elif item.status == 'cancelled' %}<button type="submit" name="status" value="archived">Archive</button>{% endif %}
+</form></details>{% endif %}
+</section>
+<section class="studio-panel" id="reminder">
+<h2>Remind me</h2><p>{{ item.name }} · {{ item.currency }} {{ item.amount }} · {{ item.next_due|date:'j F Y' }}</p>
+{% include 'subscriptions/reminder-form.html' %}
+</section></div>
+{% endblock %}

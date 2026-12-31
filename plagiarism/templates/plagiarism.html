@@ -1,0 +1,14 @@
+{% extends 'versa_base.html' %}
+{% block title %}Plagiarism Check{% endblock %}
+{% block content %}
+<section class="tool-panel">
+<h1>Plagiarism Check</h1><p>Compare a UTF-8 text file with the reference corpus.</p>
+{% if message %}<p role="alert">{{ message }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+{% include 'file-upload.html' with name='new_file' accept='.txt' formats='UTF-8 text (.txt)' %}
+<button type="submit">Check similarity</button>
+</form>
+<p><a href="{% url 'marks_calculation' %}">How marks are calculated</a></p>
+</section>
+{% endblock %}

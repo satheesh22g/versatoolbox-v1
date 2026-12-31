@@ -1,0 +1,6 @@
+{% extends 'versa_base.html' %}
+{% block title %}Plagiarism results{% endblock %}
+{% block content %}
+<section class="tool-panel"><h1>Plagiarism results</h1><div class="summary-grid"><div class="summary">{% if score >= 75 %}Excellent score{% elif score >= 41 %}Good score{% else %}Poor score{% endif %}<strong>{{ score }}</strong></div><div class="summary">Reference similarity<strong>{{ similarity_score }}%</strong></div></div><a class="action" href="{% url 'plagiarism_check' %}">Check another document</a></section>
+{% endblock %}
+

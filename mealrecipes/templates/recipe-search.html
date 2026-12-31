@@ -1,0 +1,6 @@
+<form class="studio-panel" action="{% url 'generate_recipes' %}" method="post">
+{% csrf_token %}
+{{ form.ingredients.label_tag }}
+{{ form.ingredients.errors }}
+<div class="inline-actions">{{ form.ingredients }}<button type="submit">Search recipes</button></div>
+</form>

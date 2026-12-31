@@ -1,0 +1,29 @@
+.trip-hero{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:17px 20px;margin-bottom:14px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(110deg,var(--card) 52%,color-mix(in srgb,#38bdf8 17%,var(--card)))}
+.trip-hero h1{margin:8px 0 4px}.trip-hero p,.trip-card p{margin:4px 0;color:var(--dim)}.trip-hero a{font-size:12px}.trip-tag{display:inline-block;background:color-mix(in srgb,var(--trip-tone,#38bdf8) 16%,var(--card));padding:4px 8px;border-radius:6px;font-size:12px}
+.versa .action.trip-primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.trip-cards,.trip-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.trip-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.trip-columns>.studio-panel+.studio-panel{margin:0}.trip-card{text-decoration:none;padding:0;overflow:hidden}.trip-card:hover{border-color:#38bdf8}.trip-card-content{padding:14px}.trip-card h2{margin:7px 0}
+.trip-landscape{display:block;position:relative;height:78px;background:linear-gradient(125deg,#095987,#84d4ec);overflow:hidden}
+.trip-landscape:before,.trip-landscape:after{content:'';position:absolute;inset:5% 0 -10%;background:#113b61;clip-path:polygon(0 100%,29% 28%,44% 64%,69% 10%,100% 94%,100% 100%)}
+.trip-landscape:after{transform:translateX(-24%) translateY(19%);background:#187b9c}
+.trip-card:nth-child(3n+2) .trip-landscape{filter:hue-rotate(315deg)}.trip-card:nth-child(3n+3) .trip-landscape{filter:hue-rotate(35deg)}
+.trip-panel-heading,.trip-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-block:10px}
+.trip-panel-heading h2,.trip-line p{margin:0}.trip-line{padding-block:8px;border-bottom:1px solid var(--line)}
+.trip-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.trip-metrics>div{display:grid;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-wrap:anywhere}
+.trip-metrics span,.trip-meter span{color:var(--dim);font-size:12px}.trip-metrics strong{font-size:clamp(13px,1.5vw,20px)}
+.trip-meter{display:grid;grid-template-columns:1fr auto;gap:4px;margin:10px 0}.trip-meter :is(progress,meter){grid-column:1/-1}
+.trip-meter :is(progress,meter),.trip-metrics progress,.trip-packing-progress{width:100%;accent-color:#1685ac;height:8px}
+.trip-day-selector{display:flex;overflow-x:auto;gap:6px;padding:3px 3px 8px}
+.trip-day-selector a{display:grid;flex:0 0 75px;text-align:center;text-decoration:none;border:1px solid var(--line);background:var(--card);padding:6px;border-radius:8px;font-size:12px}
+.trip-day-selector [aria-current]{border-color:#38bdf8;background:var(--raised)}
+.trip-timeline{display:grid;gap:10px}.trip-stop{display:grid;grid-template-columns:66px minmax(0,1fr);gap:8px;align-items:start}
+.trip-time{padding-top:12px;font-size:13px;font-weight:650}.trip-time small{display:block;color:var(--dim)}
+.trip-stop .record{border-inline-start:2px solid #38bdf8}.trip-stop h3,.trip-cards h3{margin:6px 0}.trip-stop p,.trip-cards article p{margin:5px 0}
+.trip-cat-food,.trip-cat-hotel{--trip-tone:#f59e0b}.trip-cat-sightseeing,.trip-cat-activity{--trip-tone:#a78bfa}.trip-cat-outdoor{--trip-tone:#34d399}
+.trip-links,.trip-shortcuts,.trip-manage,.trip-route{margin-block:8px}.trip-shortcuts a,.trip-links a,.trip-manage{font-size:12px}
+.trip-print-controls{margin-bottom:16px}
+@media(max-width:760px){.trip-cards,.trip-columns{grid-template-columns:minmax(0,1fr)}.trip-landscape{height:56px}.trip-stop{grid-template-columns:50px minmax(0,1fr)}}
+@media print{.topbar,.desktop-nav,.shell-footer,.workspace-breadcrumb,.trip-print-controls,.skip{display:none!important}.shell-frame{display:block!important}.workspace{padding:0!important}.trip-print{color:#000;background:#fff}.trip-print a{color:#000;text-decoration:underline}}
+.trip-symbol{display:inline-grid;vertical-align:middle;place-items:center;width:25px;height:25px;margin-inline-end:5px;border-radius:6px;background:color-mix(in srgb,#38bdf8 16%,var(--card));color:var(--ink)}
+.trip-symbol svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}

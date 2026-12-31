@@ -1,0 +1,5 @@
+{% extends 'versa_base.html' %}
+{% block title %}Quiz cooldown{% endblock %}
+{% block content %}
+<section class="tool-panel"><h1>Quiz cooldown</h1><p>You recently attempted {{ quiz.title }}. Try again in {{ time_remaining }}.</p><a href="{% url 'quiz_list' %}">Back to quizzes</a></section>
+{% endblock %}

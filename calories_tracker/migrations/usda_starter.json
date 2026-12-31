@@ -1,0 +1,133 @@
+[
+  {
+    "source": "USDA FoodData Central #168878",
+    "name": "Cooked white rice (enriched)",
+    "reference_grams": "100",
+    "nutrients": {
+      "calories": "130.0",
+      "protein": "2.69",
+      "fats": "0.28",
+      "carbs": "28.17",
+      "fiber": "0.4",
+      "sugar": "0.05",
+      "calcium_mg": "10.0",
+      "iron_mg": "1.2",
+      "sodium": "1.0",
+      "vitamin_c_mg": "0.0",
+      "saturated_fat": "0.077"
+    },
+    "calories": 130,
+    "protein": 2.69,
+    "carbs": 28.17,
+    "fats": 0.28,
+    "aliases": "rice,chawal,annam",
+    "preparation": "Cooked",
+    "portion_grams": {
+      "cup": "158"
+    }
+  },
+  {
+    "source": "USDA FoodData Central #172421",
+    "name": "Boiled lentils (no salt)",
+    "reference_grams": "100",
+    "nutrients": {
+      "calories": "116.0",
+      "protein": "9.02",
+      "fats": "0.38",
+      "carbs": "20.13",
+      "fiber": "7.9",
+      "sugar": "1.8",
+      "calcium_mg": "19.0",
+      "iron_mg": "3.33",
+      "sodium": "2.0",
+      "vitamin_c_mg": "1.5",
+      "saturated_fat": "0.053"
+    },
+    "calories": 116,
+    "protein": 9.02,
+    "carbs": 20.13,
+    "fats": 0.38,
+    "aliases": "plain dal,lentil,pappu",
+    "preparation": "Boiled without salt",
+    "portion_grams": {
+      "cup": "198"
+    }
+  },
+  {
+    "source": "USDA FoodData Central #171284",
+    "name": "Plain whole-milk yogurt",
+    "reference_grams": "100",
+    "nutrients": {
+      "calories": "61.0",
+      "protein": "3.47",
+      "fats": "3.25",
+      "carbs": "4.66",
+      "fiber": "0.0",
+      "sugar": "4.66",
+      "calcium_mg": "121.0",
+      "iron_mg": "0.05",
+      "sodium": "46.0",
+      "vitamin_c_mg": "0.5",
+      "saturated_fat": "2.096"
+    },
+    "calories": 61,
+    "protein": 3.47,
+    "carbs": 4.66,
+    "fats": 3.25,
+    "aliases": "plain curd,dahi,perugu",
+    "preparation": "Plain whole milk",
+    "portion_grams": {}
+  },
+  {
+    "source": "USDA FoodData Central #173424",
+    "name": "Hard-boiled whole egg",
+    "reference_grams": "100",
+    "nutrients": {
+      "calories": "155.0",
+      "protein": "12.58",
+      "fats": "10.61",
+      "carbs": "1.12",
+      "fiber": "0.0",
+      "sugar": "1.12",
+      "calcium_mg": "50.0",
+      "iron_mg": "1.19",
+      "sodium": "124.0",
+      "vitamin_c_mg": "0.0",
+      "saturated_fat": "3.267"
+    },
+    "calories": 155,
+    "protein": 12.58,
+    "carbs": 1.12,
+    "fats": 10.61,
+    "aliases": "egg,boiled egg",
+    "preparation": "Hard-boiled",
+    "portion_grams": {
+      "piece": "50"
+    }
+  },
+  {
+    "source": "USDA FoodData Central #171477",
+    "name": "Roasted chicken breast (meat only)",
+    "reference_grams": "100",
+    "nutrients": {
+      "calories": "165.0",
+      "protein": "31.02",
+      "fats": "3.57",
+      "carbs": "0.0",
+      "fiber": "0.0",
+      "sugar": "0.0",
+      "calcium_mg": "15.0",
+      "iron_mg": "1.04",
+      "sodium": "74.0",
+      "vitamin_c_mg": "0.0",
+      "saturated_fat": "1.01"
+    },
+    "calories": 165,
+    "protein": 31.02,
+    "carbs": 0.0,
+    "fats": 3.57,
+    "aliases": "chicken breast,plain chicken",
+    "preparation": "Roasted",
+    "portion_grams": {}
+  }
+]

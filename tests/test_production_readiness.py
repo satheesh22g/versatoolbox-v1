@@ -1,0 +1,137 @@
+import os
+import secrets
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.http import HttpResponse
+from django.test import RequestFactory
+from django.urls import reverse
+
+from scripts.check_release_files import release_blockers
+from users.models import ErrorReport
+from utility.upload_limits import MultipartSizeLimit
+
+
+def test_health_is_public_but_checks_host_and_never_caches(client):
+    # Pytest's database blocker remains active for this test.
+    response = client.get('/healthz/')
+    assert response.status_code == 200
+    assert response.content == b'ok\n'
+    assert response['Cache-Control'] == 'no-store'
+    assert client.head('/healthz/').content == b''
+    assert client.post('/healthz/').status_code == 405
+    assert client.get('/healthz/', HTTP_HOST='invalid.example').status_code == 400
+
+
+@pytest.mark.parametrize('override', [
+    {'DJANGO_DEBUG': 'True'},
+    {'DJANGO_SECRET_KEY': ''},
+    {'DJANGO_ALLOWED_HOSTS': '*'},
+    {'DJANGO_SESSION_COOKIE_SECURE': 'False'},
+    {'DJANGO_CSRF_COOKIE_SECURE': 'False'},
+    {'DJANGO_SECURE_SSL_REDIRECT': 'False'},
+    {'DJANGO_TRUST_X_FORWARDED_PROTO': 'False'},
+    {'VERSATOOLBOX_DATABASE_POOLED_URL': ''},
+    {'VERSATOOLBOX_DATABASE_POOLED_URL': 'postgresql://neondb_owner:fixture@db.example.invalid/app'},
+    {'GOOGLE_CLIENT_SECRET': ''},
+    {'GOOGLE_ONLY_SIGN_IN': 'False'},
+    {},
+])
+def test_production_settings_fail_closed(override):
+    env = os.environ.copy()
+    env.update({
+        'DJANGO_SETTINGS_MODULE': 'utility.production', 'RENDER': 'True',
+        'DJANGO_DEBUG': 'False', 'DJANGO_SECRET_KEY': secrets.token_urlsafe(64),
+        'DJANGO_ALLOWED_HOSTS': 'deploy.example.invalid', 'DJANGO_SECURE_HSTS_SECONDS': '31536000',
+        'DJANGO_SESSION_COOKIE_SECURE': 'True', 'DJANGO_CSRF_COOKIE_SECURE': 'True',
+        'DJANGO_SECURE_SSL_REDIRECT': 'True', 'DJANGO_TRUST_X_FORWARDED_PROTO': 'True',
+        'VERSATOOLBOX_DATABASE_POOLED_URL': 'postgresql://versatoolbox_app:fixture@db.example.invalid/app?sslmode=verify-full',
+        'GOOGLE_OAUTH_ENABLED': 'True', 'GOOGLE_ONLY_SIGN_IN': 'True',
+        'GOOGLE_CLIENT_ID': 'fixture-client', 'GOOGLE_CLIENT_SECRET': 'fixture-secret',
+        **override,
+    })
+    result = subprocess.run([sys.executable, '-c',
+                             'from django.conf import settings; assert settings.SECURE_SSL_REDIRECT'],
+                            cwd=Path(__file__).resolve().parents[1], env=env, capture_output=True)
+    assert (result.returncode == 0) == (not override)
+    if override:
+        assert b'ImproperlyConfigured' in result.stderr
+
+
+def test_release_guard_keeps_source_and_rejects_private_paths():
+    private = ['db.sqlite3', 'extract/media/documents/legacy.pdf', 'media/report.png',
+               '.ENV.production', 'app/__pycache__/code.pyc', 'convertor/static/icons/converted_file.pdf']
+    assert list(release_blockers([*private, '.env.example', 'static/css/versa.css', 'users/models.py'])) == private
+
+
+def test_multipart_boundary_is_enforced_before_view(settings):
+    settings.MAX_UPLOAD_SIZE = 10 * 1024 * 1024
+    allowed = settings.MAX_UPLOAD_SIZE + 128 * 1024
+    factory = RequestFactory()
+    limit = MultipartSizeLimit(lambda request: HttpResponse(status=204))
+    for length, status in ((allowed, 204), (allowed + 1, 413)):
+        request = factory.generic('POST', '/images/batch/', data=b'x', content_type='multipart/form-data; boundary=test',
+                                  CONTENT_LENGTH=str(length))
+        assert limit(request).status_code == status
+
+
+def test_cricket_feed_rejects_moved_provider_response(monkeypatch):
+    from contextlib import nullcontext
+
+    import requests
+    from qr_maker.cricket_views import BOARD, _get_json
+
+    response = requests.Response()
+    response.status_code = 302
+
+    def get(url, **kwargs):
+        assert url == BOARD
+        assert kwargs['allow_redirects'] is False
+        return nullcontext(response)
+
+    monkeypatch.setattr(requests, 'get', get)
+    with pytest.raises(ValueError, match='provider unavailable'):
+        _get_json(BOARD)
+
+
+def test_word_upload_unavailable_on_render(client, monkeypatch):
+    monkeypatch.setattr('convertor.views._word_conversion_available', lambda: False)
+    page = client.get('/doctopdf/')
+    assert b'Export the document as a PDF' in page.content
+    assert b'type="file"' not in page.content
+    assert client.post('/doctopdf/', {}).status_code == 501
+    assert b'Unavailable here. Requires Microsoft Word' in client.get('/convertor/').content
+
+
+@pytest.mark.django_db
+def test_ephemeral_production_accepts_text_reports_only(client, settings, django_user_model):
+    settings.REPORT_ATTACHMENTS_ENABLED = False
+    client.force_login(django_user_model.objects.create_user('reporter', email='reporter@example.test'))
+    url = reverse('error_report')
+    assert b'type="file"' not in client.get(url).content
+    data = {'name': 'Reporter', 'error_message': 'Reproduction steps'}
+    failed = client.post(url, {**data, 'screenshot': SimpleUploadedFile('sample.png', b'test')})
+    assert failed.status_code == 400
+    assert b'Reproduction steps' in failed.content
+    assert not ErrorReport.objects.exists()
+    assert client.post(url, data).status_code == 302
+    assert not ErrorReport.objects.get().screenshot
+
+
+def test_production_request_log_drops_request_data_and_exception_message():
+    import logging
+    from types import SimpleNamespace
+
+    from utility.request_logging import PrivateRequestFormatter
+
+    record = logging.LogRecord('django.request', logging.ERROR, __file__, 1,
+                               'GET %s', ('/private/id?code=fixture',), None)
+    record.request = SimpleNamespace(resolver_match=SimpleNamespace(view_name='studio_download'))
+    record.status_code = 500
+    record.exc_info = (ValueError, ValueError('private object name'), None)
+    assert PrivateRequestFormatter().format(record) == (
+        'ERROR django.request status=500 route=studio_download exception=ValueError'
+    )

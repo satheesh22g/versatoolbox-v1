@@ -1,0 +1,20 @@
+{% extends 'versa_base.html' %}
+{% block title %}Extracted Text{% endblock %}
+{% block content %}
+<section class="tool-panel">
+<h1>Extracted Text</h1>
+{% if extracted_text %}
+<label for="extracted-copy">Edit extracted text</label><textarea id="extracted-copy" class="text-result" rows="10" autocomplete="off">{{ extracted_text }}</textarea>
+<button type="button" data-copy="extracted-copy" hidden>Copy text</button>
+<button class="file-download" type="button" data-export-text="extracted-copy" aria-describedby="extracted-file-info" hidden>Download TXT</button><span id="copy-status" role="status"></span>
+<p id="extracted-file-info" hidden></p>
+{% else %}<p>This PDF has no selectable text. Scanned pages and images cannot be converted to text here.</p>{% endif %}
+<p>document.pdf · PDF · {{ result_size|filesizeformat }}</p>
+<div class="inline-actions">
+<a class="action file-download" data-temporary-download href="{% url 'extraction_download' result_id %}">Download original PDF</a>
+<form method="post" action="{% url 'extraction_download' result_id %}">{% csrf_token %}<button type="submit">Clear files</button></form>
+</div>
+<p><time data-file-expiry datetime="{{ expires_at|date:'c' }}">Available until {{ expires_at|date:'H:i T' }}.</time></p>
+{% include 'file-privacy.html' with kind='result' %}
+</section>
+{% endblock %}

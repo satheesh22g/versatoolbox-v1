@@ -1,0 +1,101 @@
+{% extends 'versa_base.html' %}
+{% load static %}
+{% block title %}{{ tool.0 }} · Image Studio{% endblock %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'css/image-studio.css' %}"><script src="{% static 'js/image-studio.js' %}" defer></script>{% endblock %}
+{% block content %}
+{% include 'studio-heading.html' with title=tool.0 description=tool.1 %}
+<noscript><p>Enable JavaScript to preview images and download results.</p></noscript>
+<form class="studio-split image-editor" method="post" enctype="multipart/form-data" data-operation="{{ operation }}" data-limit="{{ upload_limit }}" data-pixels="{{ pixel_limit }}" data-count="{% if operation == 'batch' %}{{ max_files }}{% else %}1{% endif %}">
+{% csrf_token %}
+<section class="studio-panel image-preview">
+<h2>Preview</h2>
+<div class="image-drop">
+<label for="image-files">Choose {% if operation == 'batch' %}images{% else %}an image{% endif %} or drop here</label>
+<input class="sr" id="image-files" type="file" name="files" accept=".jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff"{% if operation == 'batch' %} multiple{% endif %}>
+<small data-selection>Nothing selected</small>
+<small>{{ upload_limit|filesizeformat }} total{% if operation == 'batch' %} · Up to {{ max_files }} images{% endif %} · Single-frame images only</small>
+</div>
+<p class="image-empty">Your original image will appear here.</p>
+<nav class="workspace-tabs image-preview-tabs" aria-label="Image preview" hidden><button type="button" data-preview="original" aria-pressed="true">Original</button><button type="button" data-preview="processed" aria-pressed="false" disabled>Processed</button><button type="button" data-preview="both" aria-pressed="false" disabled>Compare</button></nav>
+<div class="image-preview-grid">
+<figure data-panel="original" hidden><div class="image-stage"><div class="image-frame"><img id="image-original" alt="Original image preview"><div class="image-crop-box" aria-hidden="true" hidden></div></div></div><figcaption data-original-info></figcaption></figure>
+<figure data-panel="processed" hidden><div class="image-stage"><img id="image-result" alt="Processed image preview"><canvas id="image-draft" aria-label="Draft preview" hidden></canvas></div><figcaption data-output-info></figcaption></figure>
+</div>
+<dl class="key-values" data-metadata hidden></dl>
+<ol class="image-file-list" aria-label="Selected files"></ol>
+</section>
+<section class="studio-panel image-controls">
+<h2>Settings</h2>
+{% include 'file-privacy.html' %}
+{% if operation == 'batch' %}<label>Batch operation <select name="action">{% for value,label in batch_actions %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>{% endif %}
+{% if operation == 'passport' %}<p>General editable presets. Check your application's photo and background requirements. This tool does not verify biometric compliance.</p><label>Photo preset <select data-size-preset><option value="">Custom</option><option value="35,45,mm">35 × 45 mm</option><option value="50,50,mm">50 × 50 mm</option><option value="200,230,px">200 × 230 px</option></select></label>{% endif %}
+{% if operation == 'crop' or operation == 'passport' or operation == 'signature' %}
+<fieldset data-options="crop passport signature">
+<legend>Crop area</legend>
+<label>Aspect ratio <select data-ratio><option value="0">Freeform</option><option value="1">Square</option><option value="1.3333333333">4:3</option><option value="1.7777777778">16:9</option><option value=".75">3:4</option><option value="custom">Custom</option></select></label>
+<label data-custom-ratio hidden>Custom width / height <input type="number" min=".1" max="10" step=".01" value="1"></label>
+<p class="image-hint">Drag across the preview to select a region. Use the fields to adjust it precisely in percent.</p>
+<div class="image-fields">
+<label>Left <input name="x" type="number" min="0" max="99.99" step=".01" value="0"></label>
+<label>Top <input name="y" type="number" min="0" max="99.99" step=".01" value="0"></label>
+<label>Width <input name="crop_width" type="number" min=".01" max="100" step=".01" value="100"></label>
+<label>Height <input name="crop_height" type="number" min=".01" max="100" step=".01" value="100"></label>
+</div><button type="button" data-reset-crop>Reset crop</button>
+</fieldset>{% endif %}
+{% if operation == 'resize' or operation == 'passport' or operation == 'signature' or operation == 'batch' %}
+<fieldset data-options="resize passport signature">
+<legend>Dimensions</legend>
+{% if operation == 'resize' or operation == 'batch' %}<label>Preset <select data-size-preset><option value="">Custom</option><option value="1920,1080,px">1920 × 1080</option><option value="1080,1080,px">1080 × 1080</option><option value="800,600,px">800 × 600</option></select></label>{% endif %}
+{% if operation != 'passport' %}<label>Resize mode <select name="resize_mode"><option value="fit">Fit within dimensions</option><option value="exact">Exact dimensions</option>{% if operation != 'signature' %}<option value="percent">Percentage</option>{% endif %}</select></label>{% endif %}
+<div class="image-fields" data-dimensions>
+<label>Width <input type="number" name="width" min="1" max="12000" step=".1" value="{% if operation == 'passport' %}35{% elif operation == 'signature' %}300{% else %}600{% endif %}"></label>
+<label>Height <input type="number" name="height" min="1" max="12000" step=".1" value="{% if operation == 'passport' %}45{% elif operation == 'signature' %}100{% else %}600{% endif %}"></label>
+{% if operation == 'passport' %}<label>Unit <select name="unit"><option value="mm">Millimetres</option><option value="cm">Centimetres</option><option value="px">Pixels</option></select></label><label>DPI <input name="dpi" type="number" min="72" max="600" value="300"></label>{% endif %}
+</div>
+{% if operation != 'passport' %}<label data-percent hidden>Scale (%) <input name="percent" type="number" min="1" max="400" value="50"></label><label><input name="lock_aspect" type="checkbox" checked> Lock aspect ratio</label><label><input name="no_upscale" type="checkbox"> Prevent upscaling</label>{% endif %}
+{% if operation == 'passport' %}<label><input name="sheet" type="checkbox"> Arrange copies on an A4 sheet</label>{% endif %}
+</fieldset>{% endif %}
+{% if operation == 'rotate' %}
+<fieldset data-options="rotate"><legend>Orientation</legend>
+<label>Rotate clockwise <select name="rotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+<label><input type="checkbox" name="flip_x"> Flip horizontally</label><label><input type="checkbox" name="flip_y"> Flip vertically</label>
+<button type="button" data-reset-orientation>Reset orientation</button>
+</fieldset>{% endif %}
+{% if operation == 'signature' %}
+<fieldset data-options="signature"><legend>Appearance</legend>
+<label><input type="checkbox" name="grayscale" checked> Grayscale</label><label><input type="checkbox" name="contrast"> Increase grayscale contrast</label>
+</fieldset>{% endif %}
+{% if operation == 'watermark' or operation == 'batch' %}
+<fieldset data-options="watermark"><legend>Watermark</legend>
+<label>Text <input name="text" maxlength="120" type="text"></label>
+<label>Logo (takes precedence over text) <input name="logo" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff"></label>
+<label>Position <select name="position"><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option><option value="top-right">Top right</option><option value="top-left">Top left</option><option value="center">Center</option><option value="repeat">Repeat</option></select></label>
+<div class="image-fields">
+<label>Opacity (%) <input name="opacity" type="range" min="1" max="100" value="45"><output data-value-for="opacity">45</output></label>
+<label>Font size <input name="font_size" type="number" min="8" max="240" value="36"></label>
+<label>Color <input name="color" type="color" value="#ffffff"></label>
+<label>Rotation (°) <input name="angle" type="number" min="-180" max="180" value="0"></label>
+<label>Margin (px) <input name="margin" type="number" min="0" max="500" value="16"></label>
+</div></fieldset>{% endif %}
+{% if operation == 'metadata' %}<p>Inspect the original and export a new image without EXIF, GPS, XMP or embedded color-profile data. Visible information in the pixels remains.</p><button type="button" data-inspect>Inspect metadata</button>{% endif %}
+<fieldset><legend>Output</legend>
+<label data-options="compress resize crop convert rotate passport signature watermark">Format <select name="format">
+{% if operation != 'passport' and operation != 'signature' %}<option value="">Match original</option>{% endif %}
+{% for format in formats %}{% if operation != 'signature' and operation != 'passport' or format == 'JPEG' or format == 'PNG' %}<option value="{{ format }}">{{ format }}</option>{% endif %}{% endfor %}
+</select></label>
+<div data-lossy hidden><label>Quality <input type="range" name="quality" min="5" max="95" value="82"><output data-value-for="quality">82</output></label><label data-options="compress">Minimum quality for size limit <input name="min_quality" type="number" min="5" max="95" value="35"></label></div>
+<label data-options="compress passport signature">Target size (optional) <input type="number" name="target_kb" min="0" max="51200" step=".1" placeholder="No limit"><select name="target_unit" aria-label="Target size unit"><option value="KB">KB</option><option value="MB">MB</option></select></label>
+<label data-options="compress"><input type="checkbox" name="allow_shrink" checked> Allow dimension reduction to meet size limit (down to 64 px per side)</label>
+<label data-options="compress"><input type="checkbox" name="keep_exif"> Keep EXIF, including GPS when present</label>
+<label data-options="compress"><input type="checkbox" name="keep_profile"> Keep ICC color profile</label>
+<label data-options="convert passport signature compress">Background for transparent pixels <input type="color" name="background" value="#ffffff"></label>
+<label>Filename prefix <input name="prefix" maxlength="40" pattern="[A-Za-z0-9_\-]+" value="versa-image"></label>
+</fieldset>
+<p data-image-status role="status" aria-live="polite"></p>
+<div class="inline-actions"><a class="action file-download" data-download hidden download>Download</a><button type="submit">{% if operation == 'batch' %}Process batch{% else %}Process image{% endif %}</button><button type="reset">Clear files</button></div>
+<p data-image-download-info hidden></p>
+{% include 'file-privacy.html' with kind='result' reveal=True %}
+{% include 'file-privacy.html' with kind='local' reveal=True %}
+</section>
+</form>
+{% endblock %}

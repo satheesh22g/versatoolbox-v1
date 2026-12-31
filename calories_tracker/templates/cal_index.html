@@ -1,0 +1,56 @@
+{% extends 'versa_base.html' %}
+{% load l10n %}
+{% block title %}Nutrition Tracker{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Nutrition Tracker</h1><p>Food and water for <time datetime="{{ selected_date }}">{{ selected_day|date:'j M Y' }}</time></p></div><a class="action" href="?panel=log">Log food{% if selected_day != today %} today{% endif %}</a></div>
+<nav class="workspace-tabs" aria-label="Nutrition Tracker sections"><a{% if not logging_food %} aria-current="page"{% endif %} href="{% url 'c_index' %}?consume_date={{ selected_date }}">Daily summary</a><a href="{% url 'nutrition_history' %}?consume_date={{ selected_date }}">History</a><a href="{% url 'custom_food' %}">Custom foods</a><a href="{% url 'nutrition_targets' %}">Targets</a></nav>
+{% if logging_food %}
+<section class="studio-panel nutrition-log">
+<h2>Log food</h2>
+<p>Food is logged for today.</p>
+<form method="get" class="inline-actions">
+<input type="hidden" name="panel" value="log"><input type="hidden" name="consume_date" value="{{ selected_date }}">
+<label>Find a food <input type="search" name="q" maxlength="100" value="{{ search }}" required></label><button type="submit">Search</button>
+</form>
+{% if search %}
+<ul class="nutrition-search-results">
+{% for food in foods %}<li><a href="?panel=log&amp;consume_date={{ selected_date }}&amp;q={{ search|urlencode }}&amp;food={{ food.pk }}">{{ food.name }}</a>{% if food.reference_grams or food.preparation %} <small>{% if food.preparation %}{{ food.preparation }}{% endif %}{% if food.preparation and food.reference_grams %} · {% endif %}{% if food.reference_grams %}{{ food.reference_grams|floatformat }} g reference serving{% endif %}</small>{% endif %}</li>
+{% empty %}<li>No matching foods. <a href="{% url 'custom_food' %}">Add a custom food</a></li>{% endfor %}
+</ul>
+{% endif %}
+{% if selected_food %}
+<h3>{{ selected_food.name }}</h3>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="food_consumed" value="{{ selected_food.pk }}">
+{{ form.as_p }}
+{% if preview %}
+<h4>Portion estimate</h4><p>{{ preview.source }}</p>
+<dl class="key-values">{% for key,value,unit in preview_values %}<dt>{{ key|title }}</dt><dd>{{ value|floatformat:"-3" }} {{ unit }}</dd>{% endfor %}</dl>
+{% endif %}
+<div class="inline-actions"><button type="submit" name="action" value="preview">Preview portion</button>{% if preview %}<button type="submit" name="action" value="save">Log portion</button>{% endif %}</div></form>
+{% endif %}
+</section>
+{% else %}
+<form method="get" class="inline-actions workspace-filter"><label>Diary date <input type="date" name="consume_date" value="{{ selected_date }}"></label><button type="submit">View day</button></form>
+<div class="studio-split">
+<section class="studio-panel"><h2>Daily summary</h2>
+{% with calories=totals.calories %}
+<p class="nutrition-energy"><strong>{% if calories.total != None %}{{ calories.total|floatformat:"-1" }} kcal{% else %}Unavailable{% endif %}</strong>{% if calories.target %} / {{ calories.target }} kcal{% endif %}</p>
+{% if calories.target and calories.complete %}<meter aria-label="Calorie target progress" min="0" max="{{ calories.target|unlocalize }}" value="{{ calories.total|unlocalize }}"></meter>{% endif %}
+{% if not consumed_food %}<p>No food logged for this day.</p>{% elif not calories.complete %}<p>Some entries lack calorie data.</p>{% endif %}
+{% endwith %}
+<dl class="nutrition-metrics">{% for key, value in totals.items %}{% if key != 'calories' and value.total != None %}<div><dt>{{ key|title }}</dt><dd>{{ value.total|floatformat:"-1" }} {{ value.unit }}{% if not value.complete %} <small>partial</small>{% endif %}{% if value.target %} / {{ value.target }} {{ value.unit }}{% endif %}</dd></div>{% endif %}{% endfor %}</dl>
+</section>
+<section class="studio-panel"><h2>Water</h2><p>{% if water_ml != None %}{{ water_ml }} mL logged{% else %}No water logged{% endif %}{% if water_target %} · Target {{ water_target }} mL{% endif %}</p>
+<form method="post" action="{% url 'log_water' %}">{% csrf_token %}{{ water_form }}<button type="submit">Set today’s water total</button></form></section>
+</div>
+<section class="studio-panel"><h2>Food diary</h2>
+{% regroup consumed_food by meal as meals %}
+{% for meal in meals %}<h3>{{ meal.grouper|title|default:"Unassigned" }}</h3>
+<ul class="nutrition-diary">{% for item in meal.list %}<li>
+<div><strong>{{ item.food_consumed.name }}</strong><small>{{ item.quantity }} {{ item.unit }} · {% if item.nutrition.values.calories != None %}{{ item.nutrition.values.calories }} kcal{% else %}Calories unavailable{% endif %}</small></div>
+<div class="inline-actions"><a href="{% url 'edit_consume' item.pk %}">Edit</a><form method="post" action="{% url 'delete' item.pk %}">{% csrf_token %}<details><summary>Remove</summary><button type="submit">Confirm removal</button></details></form></div>
+</li>{% endfor %}</ul>{% empty %}<p>Your meals will appear here after you log food.</p>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

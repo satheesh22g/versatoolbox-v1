@@ -1,0 +1,57 @@
+{% extends 'versa_base.html' %}
+{% load static %}
+{% block title %}Food Explorer{% endblock %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'css/food-explorer.css' %}"><script src="{% static 'js/food-explorer.js' %}" defer></script>{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>Food Explorer</h1><p>Discover and rate restaurants around {{ opts.location_label }}.</p></div><a class="action" href="{% url 'food:methodology' %}">How we score</a></header>
+{% if opts.source == 'demo' %}<p class="food-notice"><strong>Fictional demo.</strong> These restaurants, prices and ratings are synthetic. <a href="{% url 'food:home' %}">Browse real listings</a>.</p>{% endif %}
+{% if needs_center %}<p class="food-notice">There is no offline search centre for this location. Try a nearby locality, use your current location, or explore on Google Maps.</p>{% endif %}
+<form id="food-location-request" method="post" action="{% url 'food:location' %}" hidden>{% csrf_token %}</form>
+<form class="studio-panel food-discover" method="get" data-food-search>
+{% if opts.source == 'demo' %}<input type="hidden" name="dataset" value="demo">{% endif %}{% if trip_id %}<input type="hidden" name="trip" value="{{ trip_id }}">{% endif %}
+{{ form.non_field_errors }}
+<input type="hidden" name="place" value="{{ opts.place_id }}">
+<div class="food-fields"><div class="food-location-picker" data-food-locations="{% url 'food:locations' %}">
+<label for="food-city">Location</label>
+<input id="food-city" name="city" type="search" maxlength="160" value="{% if opts.confirmed %}{{ opts.location_label }}{% endif %}" placeholder="City, town or locality" autocomplete="off" aria-controls="food-places-list" aria-expanded="false">
+<div id="food-places-list" class="food-places-list" hidden></div><button class="quiet" type="button" data-use-location>Use my current location</button></div>
+<label>Search restaurants <input type="search" name="q" maxlength="80" value="{{ form.q.value|default_if_none:'' }}" placeholder="Name or area"></label>
+<label>Budget per person {{ form.budget }}</label>
+<button type="submit">Search</button><button type="submit" class="quiet" data-food-refresh>Refresh results</button></div>
+<label data-custom-budget{% if form.budget.value != 'custom' and not form.custom_budget.errors %} hidden{% endif %}>Custom budget (INR) {{ form.custom_budget }}{{ form.custom_budget.errors }}</label>
+<div class="food-preference-row"><nav aria-label="Preferences" class="workspace-tabs">{% for key,label,query in quick %}<a href="?{{ query }}" data-food-preset="{{ key }}"{% if opts.preset == key %} aria-current="page"{% endif %}><span aria-hidden="true">{% if key == 'balanced' %}◈{% elif key == 'quality' %}✦{% elif key == 'hygiene' %}◇{% else %}₹{% endif %}</span> {% if key == 'balanced' %}Balanced{% elif key == 'quality' %}Quality{% elif key == 'hygiene' %}Hygiene{% else %}Value{% endif %}</a>{% endfor %}</nav></div>
+<p class="food-muted" data-location-status role="status">{% if form.lat.value and form.lon.value %}Using your approximate location.{% else %}Distances from the selected centre are straight-line estimates.{% endif %}</p>
+{% if places %}<p class="food-muted">Google Maps discovery uses the selected area. Location permission is optional.</p>{% endif %}
+<button type="button" class="quiet" data-food-customize hidden aria-haspopup="dialog">Customize</button>
+<details data-food-customize-fallback{% if form.errors or opts.preset == 'custom' %} open{% endif %}><summary>Customize</summary><div data-food-customize-fields><div class="food-fields food-advanced">
+<label>Radius <select name="radius">{% for value,label in form.radius.field.choices %}<option value="{{ value }}"{% if value == opts.radius %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>Preference {{ form.preset }}</label><label>Quality importance (0–5) {{ form.quality }}</label><label>Hygiene importance (0–5) {{ form.hygiene }}</label><label>Value importance (0–5) {{ form.value }}</label>
+<label>Minimum hygiene {{ form.min_hygiene }}</label>
+<input type="hidden" id="food-lat" value="{{ form.lat.value|default_if_none:'' }}"><input type="hidden" id="food-lon" value="{{ form.lon.value|default_if_none:'' }}">
+</div><p>Choose Custom to rank by your priorities. <button type="button" class="quiet" data-clear-location>Use city center</button></p>{{ form.errors }}</div></details>
+<dialog class="food-rating-dialog food-customize-dialog" aria-labelledby="food-customize-title" data-food-customize-dialog>
+  <header><h2 id="food-customize-title">Customize discovery</h2><button type="button" class="quiet" data-food-customize-close>Done</button></header>
+</dialog>
+</form>
+<div class="food-method-strip" aria-label="QHV methodology"><strong>QHV Index <a class="food-info-icon" href="{% url 'food:methodology' %}" aria-label="How the QHV Index is calculated" title="How the QHV Index is calculated">ⓘ</a></strong><span class="quality">Quality 40%</span><span class="hygiene">Hygiene 40%</span><span class="value">Value 20%</span></div>
+<p data-food-status role="status" class="food-muted"></p>
+<dialog class="food-rating-dialog" data-food-dialog aria-labelledby="food-dialog-title"><header><h2 id="food-dialog-title">Rate your experience</h2><form method="dialog"><button class="quiet">Close</button></form></header><div data-food-dialog-credit></div><div data-food-dialog-body></div></dialog>
+<div data-food-results>
+{% if places or places_notice %}
+<section aria-labelledby="google-results">
+<div class="page-heading food-list-heading"><h2 id="google-results">{% if request.GET.saved == '1' %}Saved Google listings{% else %}Nearby on Google Maps{% endif %}</h2>{% if places %}<span class="food-maps-logo"><img src="{% static 'icons/google-maps-attribution-darkgray.png' %}" alt="Google Maps"><img src="{% static 'icons/google-maps-attribution-white.png' %}" alt="Google Maps"></span>{% endif %}</div>
+{% if places_notice %}<p class="food-muted" role="status">{{ places_notice }}</p>{% endif %}
+<div class="food-results">{% for row in places %}{% include 'food/card.html' %}{% endfor %}</div>
+{% if places %}<p class="food-muted"><a href="https://maps.google.com/help/terms_maps/" rel="noreferrer">Google Maps terms</a> · <a href="https://policies.google.com/privacy" rel="noreferrer">Google privacy policy</a></p>{% endif %}
+</section>
+{% endif %}
+<div class="page-heading food-list-heading"><div><h2>{% if opts.source == 'demo' %}Recommended nearby{% else %}OpenStreetMap and community listings{% endif %}</h2><p>{{ page.paginator.count }} matching restaurants{% if capped %} · Pilot search capped at 250 candidates{% endif %}</p></div><div class="inline-actions"><a class="action" href="{{ external }}" target="_blank" rel="noopener noreferrer">Explore on Google Maps ↗</a>{% if request.user.is_authenticated %}<a class="action" href="?{% if params %}{{ params }}&amp;{% endif %}saved=1">Saved restaurants</a>{% endif %}</div></div>
+<div class="food-results">
+{% for row in page %}{% include 'food/card.html' %}{% empty %}<section class="studio-panel food-empty"><h2>No matching restaurants</h2><p>Try a wider radius or remove budget and hygiene requirements. Restaurants without enough price reports are excluded when a budget applies.</p><p>External Maps results are separate from this catalogue.</p></section>{% endfor %}
+</div>
+<nav class="inline-actions" aria-label="Results pages">{% if page.has_previous %}<a class="action" href="?{{ params }}&amp;page={{ page.previous_page_number }}">Previous results</a>{% endif %}{% if page.has_next %}<a class="action" href="?{{ params }}&amp;page={{ page.next_page_number }}">Next results</a>{% endif %}</nav>
+<p class="food-muted"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a> for attributed listings.</p>
+<p class="food-muted">Location catalogue adapted from <a href="https://www.geonames.org/export/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+<p class="food-muted">Missing a restaurant in the local catalogue? <a href="{% url 'food:submit' %}">Submit a listing</a>.</p>
+</div>
+{% endblock %}

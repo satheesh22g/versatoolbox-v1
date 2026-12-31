@@ -1,0 +1,5 @@
+<div class="inline-actions trip-links">
+{% if item.view_map %}<a class="action" href="{{ item.map_url|default:item.view_map }}" target="_blank" rel="noopener noreferrer">View map ↗</a>{% endif %}
+{% if item.directions %}<a class="action" href="{{ item.directions }}" target="_blank" rel="noopener noreferrer">Directions ↗</a>{% endif %}
+{% if item.calendar %}<a class="action" href="{{ item.calendar }}" target="_blank" rel="noopener noreferrer">Google Calendar ↗</a><a class="action" href="{% url 'trips:event' trip.pk item.event_kind item.pk %}">ICS</a>{% endif %}
+</div>

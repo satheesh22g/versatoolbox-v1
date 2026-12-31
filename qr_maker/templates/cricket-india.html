@@ -1,0 +1,7 @@
+{% for match in matches %}
+<a class="india-score" href="{% url 'cricket_scorecard' match.league_id match.id %}">
+<span class="cricket-live">Live</span>
+<strong>{% for team in match.teams %}{{ team.short }}{% if team.score %} {{ team.score }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</strong>
+<span>Scorecard →</span>
+</a>
+{% endfor %}

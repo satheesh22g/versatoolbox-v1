@@ -1,0 +1,5 @@
+{% extends 'versa_base.html' %}
+{% block title %}Quizzes{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Quizzes</h1><div class="inline-actions"><a class="action" href="{% url 'leaderboard' %}">Leaderboard</a>{% if user.is_staff %}<a class="action" href="{% url 'create_quiz' %}">Create quiz</a>{% endif %}</div></div><div class="record-grid">{% for quiz in quizzes %}<article class="record"><h2>{{ quiz.title }}</h2><p>{{ quiz.category }} · {{ quiz.question_count }} question{{ quiz.question_count|pluralize }}</p><a class="action" href="{% url 'take_quiz' quiz.id %}">Take quiz</a>{% if user.is_staff %}<form method="post" action="{% url 'delete_quiz' quiz.id %}">{% csrf_token %}<details><summary>Delete quiz</summary><p>Delete {{ quiz.title }} and its attempts?</p><button type="submit">Confirm deletion</button></details></form>{% endif %}</article>{% empty %}<p>No quizzes available.</p>{% endfor %}</div>
+{% endblock %}

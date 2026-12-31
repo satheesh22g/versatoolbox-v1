@@ -1,0 +1,12 @@
+{% extends 'versa_base.html' %}
+{% block title %}How we score · Food Explorer{% endblock %}
+{% block content %}
+<article class="tool-panel"><h1>How we score</h1><p>QHV methodology version {{ version }}.</p>
+<h2>Independent community scores</h2><p>One current rating per authenticated contributor. Each dimension uses (mean rating − 1) × 25. We use the displayed two-decimal dimension values to calculate the 40% quality, 40% hygiene and 20% value weighted score. These initial weights are a product convention.</p>
+<p>Fewer than three contributors means no public index. Moderate confidence requires at least five contributors including two within 90 days. High confidence requires at least 15 including five within 90 days. Other rated listings are labeled limited feedback.</p>
+<h2>Recommendation ranking</h2><p>Ranking applies a 90-day exponential half-life, then adds three neutral 50-point prior observations per dimension. Your weights apply to those ranking values only. Unscored restaurants follow scored restaurants. Straight-line distance breaks ties.</p>
+<h2>Spending and trade-offs</h2><p>At least three independent reports within 180 days are needed. The displayed range uses the 25th and 75th percentiles. Budget filters require the upper estimate to fit. Value is a different measure and does not represent price. Alternatives obey your search requirements and compare only available evidence.</p>
+<h2>Moderation and limitations</h2><p>Moderators review submissions and reports. Revisions are retained. No paid rankings. No imported Google ratings. Observed hygiene and proximity do not verify food safety or prove a visit. The trend compares independent contributors in two recent windows when each has at least five.</p>
+<p>Coverage is limited to locally approved listings and separately attributed OpenStreetMap records. External maps do not populate this catalogue.</p>
+</article>
+{% endblock %}

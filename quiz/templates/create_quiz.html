@@ -1,0 +1,5 @@
+{% extends 'versa_base.html' %}
+{% block title %}Create a quiz{% endblock %}
+{% block content %}
+<section class="tool-panel"><h1>Create a quiz</h1><form method="post" id="quiz-builder">{% csrf_token %}<label>Title <input name="title" maxlength="255" required></label><label>Category <input name="category" maxlength="255" required></label><div id="quiz-questions">{% include 'quiz-question-fields.html' %}</div><template id="quiz-question-template">{% include 'quiz-question-fields.html' %}</template><button type="button" id="add-question">Add question</button><button type="submit">Create quiz</button></form></section>
+{% endblock %}

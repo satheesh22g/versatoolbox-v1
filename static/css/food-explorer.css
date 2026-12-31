@@ -1,0 +1,121 @@
+.food-results{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:14px}
+@media(min-width:640px){.food-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.food-results:not(.food-detail-grid){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1600px){.food-results:not(.food-detail-grid){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.food-results>.food-empty{grid-column:1/-1}
+.food-results>.studio-panel{margin:0;min-width:0}
+.food-card-head,.food-preference-row,.food-option{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.food-card-head h2,.food-card-head p{margin:4px 0}
+.food-kind,.food-muted,.food-card-head p,.food-reason{font-size:12px;color:var(--dim)}
+.food-index{position:relative;min-width:80px;text-align:end;font-size:12px}
+.food-index strong{display:block;font-size:23px;line-height:1.1}
+.food-index small,.food-index .food-unrated{font-size:12px}
+.food-score summary{display:inline-grid;place-items:center;list-style:none;min-width:26px;min-height:26px;font-size:17px;color:var(--ink)}
+.food-score summary::-webkit-details-marker{display:none}
+.food-breakdown{position:absolute;inset:100% 0 auto auto;width:min(300px,calc(100vw - 74px));z-index:5;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:12px;text-align:start;box-shadow:0 8px 18px #0004}
+.food-breakdown strong{display:inline;font-size:inherit}
+.food-weight-swatch{display:grid;grid-template-columns:2fr 2fr 1fr;height:6px;border-radius:12px;overflow:hidden}
+.food-weight-swatch span:first-child{background:#ed8a3e}.food-weight-swatch span:nth-child(2){background:#3b9ae8}.food-weight-swatch span:last-child{background:#32a76d}
+.food-bars{display:grid;gap:6px;margin:10px 0}
+.food-bar{display:grid;grid-template-columns:65px minmax(0,1fr) 39px;align-items:center;gap:6px;font-size:12px;text-align:start}
+.food-bar strong{text-align:end}
+.food-bar meter{appearance:none;display:block;width:100%;height:8px}
+.food-bar.quality{--qhv-color:#ed8a3e}.food-bar.hygiene{--qhv-color:#3b9ae8}.food-bar.value{--qhv-color:#32a76d}
+.food-bar meter::-webkit-meter-bar{height:8px;background:var(--raised);border:0;border-radius:8px}
+.food-bar meter::-webkit-meter-optimum-value{background:var(--qhv-color);border-radius:8px}
+.food-bar meter::-moz-meter-bar{background:var(--qhv-color);border-radius:8px}
+.food-estimate{margin:8px 0;font-size:13px}
+.food-index .food-score{display:inline-block}
+.food-maps-credit{display:block;margin-top:8px;color:var(--dim);font:400 .75rem/1.4 Roboto,Arial,sans-serif}
+.food-maps-credit [translate=no]{white-space:nowrap}
+.food-maps-logo{padding:10px 10px 5px}
+.food-maps-logo img{height:17px;width:auto;display:block}
+.food-maps-logo img+img{display:none}
+:root[data-theme=dark] .food-maps-logo img:first-child{display:none}
+:root[data-theme=dark] .food-maps-logo img+img{display:block}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .food-maps-logo img:first-child{display:none}:root:not([data-theme=light]) .food-maps-logo img+img{display:block}}
+.food-fields{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.food-fields label{display:grid;gap:4px;min-width:0}
+.food-fields input{max-width:100%;width:100%}
+.food-location-picker{position:relative;display:grid;gap:4px;flex:1 1 190px;min-width:0}
+.food-places-list{position:absolute;z-index:8;top:100%;inset-inline:0;min-width:min(310px,80vw);max-height:235px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px}
+.food-places-list button{display:block;width:100%;text-align:start;margin:2px 0;white-space:normal}
+.food-places-list p{margin:4px 2px;font-size:.8rem;color:var(--dim)}
+.food-preference-row{margin-top:10px;flex-wrap:wrap}.food-preference-row .workspace-tabs{margin-bottom:0}
+.food-discover details,.food-list-heading,.food-notice{margin-top:12px}
+.food-notice{padding:8px;border-left:2px solid #ed8a3e;background:var(--raised)}
+.food-advanced{padding-block:8px}.food-advanced label{max-width:160px}
+.food-option{padding:7px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.food-rate fieldset{min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px}
+.food-rate fieldset [id^=id_]{display:flex;gap:5px;flex-wrap:wrap}
+.food-rate fieldset label{display:inline-flex;gap:4px;align-items:center;padding:5px 7px;border-radius:6px;background:var(--raised);cursor:pointer}
+.food-rate fieldset label:has(:checked){outline:2px solid var(--red)}
+@media(max-width:480px){.food-fields>label{flex:1 1 135px}.food-bar{grid-template-columns:62px minmax(0,1fr) 36px}.food-index strong{font-size:19px}}
+
+.versa .food-results > .studio-panel{margin-block:0}
+.food-list-heading h2{margin:0}
+.food-list-heading{align-items:center}
+.food-card-head h2{overflow-wrap:anywhere}
+.food-method-strip{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 12px;border-block:1px solid var(--line);font-size:.85rem}
+.food-method-strip span{border-inline-start:3px solid var(--qhv-tone);padding-inline-start:6px}
+.food-method-strip strong{display:inline-flex;align-items:center;gap:4px}
+.food-info-icon{display:inline-grid;place-items:center;min-width:28px;min-height:28px;text-decoration:none;font-size:1rem}
+.food-discover [data-food-customize]{margin-block-start:4px}
+.food-customize-dialog .food-advanced{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.food-customize-dialog .food-advanced label{max-width:none}
+.food-method-strip .quality,.food-segment-field.quality{--qhv-tone:#ed8a3e}
+.food-method-strip .hygiene,.food-segment-field.hygiene{--qhv-tone:#3b9ae8}
+.food-method-strip .value,.food-segment-field.value{--qhv-tone:#32a76d}
+.versa .food-results>.food-card{display:flex;flex-direction:column;padding:14px;gap:10px}
+.food-card-head{justify-content:flex-start;align-items:flex-start;gap:10px;min-height:64px}
+.food-card-identity{min-width:0}
+.food-card-head h2{margin:2px 0;font-size:1.05rem;line-height:1.2}
+.food-card-head p{margin:3px 0 0}
+.food-category-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:11px;background:var(--raised);color:var(--ink)}
+.food-category-icon[data-category=cafe]{background:#ed8a3e29;color:var(--ink)}
+.food-category-icon:is([data-category=hotel],[data-category=food_court]){background:#3b9ae829}
+.food-category-icon:is([data-category=tiffin],[data-category=mess]){background:#32a76d29}
+.food-category-icon:is([data-category=fast_food],[data-category=street_food],[data-category=dhaba]){background:#dc76592c}
+.food-card .food-index{display:flex;gap:5px;align-items:center;text-align:start;padding-block:6px;border-block:1px solid var(--line)}
+.food-card .food-index>strong{margin-inline-start:auto;white-space:nowrap}
+.food-card .food-index .food-unrated{font-size:1.3rem}
+.food-bar-track{display:block;height:8px;border-radius:8px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}
+.food-bar-empty{text-align:end;color:var(--dim)}
+.food-card-evidence{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;color:var(--dim);font-size:.75rem}
+.food-card-evidence .food-estimate{margin:0;font-size:inherit}
+.food-card-actions{display:flex;gap:6px;align-items:center;margin-top:auto}
+.versa .food-card-actions form{display:flex;align-items:center;gap:6px;margin:0}
+.food-card-actions form:has(.food-card-primary){flex:1;min-width:0}
+.versa .food-card-actions .food-card-primary{flex:1;min-height:44px;display:grid;place-items:center;padding:6px;font-size:.85rem;font-weight:700;background:var(--ink);color:var(--card);text-align:center}
+.versa .food-card-actions .food-icon-button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0}
+.food-icon-button[aria-pressed=true] svg{fill:currentColor}
+.food-card-footer{display:flex;align-items:baseline;gap:5px;justify-content:space-between;min-height:18px;color:var(--dim);font-size:.75rem}
+.food-card-footer small{font-size:inherit;margin:0;overflow-wrap:anywhere}
+.food-card-details{position:relative;margin-inline-start:auto}
+.food-card-details .food-breakdown{width:min(230px,calc(100vw - 72px))}
+.food-card-details p{margin:0 0 4px;overflow-wrap:anywhere}
+.food-card-details .food-details-link{display:block}
+.food-feature,.food-alternative{margin:0 0 8px;font-size:.75rem;color:var(--dim)}
+.food-feature{font-weight:750;color:var(--ink);border-inline-start:3px solid var(--ink);padding-inline-start:7px}
+.food-card:has(.food-feature:not([hidden])){border-color:var(--ink)}
+.food-segments{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;touch-action:pan-y}
+.food-segments label{position:relative;justify-content:center;min-height:48px;border:2px solid transparent;font-weight:700}
+.food-segments label.filled,.food-segments label:has(:checked){background:var(--qhv-tone);color:#171717}
+.food-segments label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.food-segments input{position:absolute;opacity:0;width:1px;height:1px}
+.food-segment-field p{margin:5px 0 0}
+.versa dialog.food-rating-dialog{width:min(94vw,580px);max-height:90dvh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;overflow:auto;box-sizing:border-box}
+.food-rating-dialog::backdrop{background:#0009}
+.food-rating-dialog>header{display:flex;align-items:start;justify-content:space-between;gap:8px}
+.food-rating-dialog>header h2{margin:0;font-size:1.2rem}
+.food-rate[data-food-experience]{display:grid;gap:9px}
+@media(max-width:560px){.versa dialog.food-rating-dialog{inset:auto 0 0;width:100%;max-width:100%;margin:0;border-radius:18px 18px 0 0}}
+@media(max-width:480px){
+  .food-discover{padding:11px}
+  .food-discover .food-fields{gap:6px}
+  .food-discover .food-fields :is(input,select,button){padding:5px 7px}
+  .food-preference-row .workspace-tabs{padding:3px;gap:2px}
+  .food-preference-row .workspace-tabs a{font-size:11px;padding:6px}
+  .food-preference-row .quiet{font-size:12px;padding:5px 7px}
+  .food-notice{margin-block:7px;font-size:12px}
+}

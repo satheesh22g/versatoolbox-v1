@@ -1,0 +1,24 @@
+{% extends 'versa_base.html' %}
+{% load static %}
+{% block title %}{{ row.restaurant.name }} · Food Explorer{% endblock %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'css/food-explorer.css' %}">{% endblock %}
+{% block content %}
+{% with item=row.restaurant %}
+<div class="page-heading"><div><h1>{{ item.name }}</h1><p>{{ item.address }}{% if item.status != 'active' %} · {{ item.get_status_display }}{% endif %}</p></div><a class="action" href="{% url 'food:home' %}{% if item.source == 'demo' %}?dataset=demo{% endif %}">Back to discovery</a></div>
+<div class="food-results food-detail-grid">{% include 'food/card.html' with on_detail=True %}
+<section class="studio-panel"><h2>About this listing</h2><p>{{ item.get_source_display }}{% if item.attribution %} · {{ item.attribution }}{% endif %}{% if item.source != 'google' %} · Updated {{ item.updated_at|date:'j M Y' }}{% endif %}</p>
+{% if item.source == 'osm' %}<a href="https://www.openstreetmap.org/{{ item.external_id }}" target="_blank" rel="noopener noreferrer">Source record ↗</a>{% endif %}
+{% if item.source != 'demo' %}<a class="action" href="{{ row.map }}" target="_blank" rel="noopener noreferrer">View map ↗</a>{% endif %}
+<p>Hygiene is based on customer observations. It is neither an inspection nor a food safety certification.</p>
+{% if row.rating.price_updated %}<p>Spending reports through {{ row.rating.price_updated|date:'j M Y' }}.</p>{% endif %}
+{% if row.rating.trend != None %}<p>Recent 90-day feedback versus the preceding 90 days <strong>{{ row.rating.trend|floatformat:1 }} points change</strong>. Each period has at least five contributors.</p>{% endif %}</section>
+</div>
+{% if related %}<section class="studio-panel"><h2>Alternatives within your requirements</h2>{% for name,other,gain,unit,price,km in related %}
+<article class="food-option"><div><strong>{{ name }}</strong><p><a href="{{ other.detail }}">{{ other.restaurant.name }}</a> · {{ gain|floatformat:1 }} {{ unit }} difference</p></div><p>{% if price != None %}Estimated median price change ₹{{ price|floatformat:0 }} · {% endif %}Distance change {{ km|floatformat:1 }} km</p></article>{% endfor %}</section>{% endif %}
+{% if request.user.is_authenticated and item.status == 'active' %}
+{% if item.source != 'demo' %}<section class="studio-panel"><h2>Use in VersaToolbox</h2>
+{% if trips %}<form class="inline-actions" method="post" action="{% url 'food:integration' item.pk 'trip' %}">{% csrf_token %}<label>Trip <select name="trip">{% for trip in trips %}<option value="{{ trip.pk }}"{% if trip.pk|stringformat:"s" == request.GET.trip %} selected{% endif %}>{{ trip.name }}</option>{% endfor %}</select></label><label>Itinerary date (optional) <input type="date" name="day"></label><button>Save to trip</button></form>{% endif %}
+<details><summary>Record a confirmed dining expense</summary><form method="post" action="{% url 'food:integration' item.pk 'dining' %}">{% csrf_token %}{{ dining.as_p }}<button>Record INR expense</button></form></details></section>{% endif %}
+<section class="studio-panel"><h2>Report a problem</h2><form method="post" action="{% url 'food:report' item.pk %}">{% csrf_token %}<label>Report <select name="rating"><option value="">Restaurant listing</option>{% for rating in feedback %}<option value="{{ rating.pk }}">Rating from {{ rating.updated_at|date:'j M Y' }} · Q {{ rating.quality }} / H {{ rating.hygiene }} / V {{ rating.value }}</option>{% endfor %}</select></label><label>What needs review? <input name="reason" minlength="5" maxlength="320" required></label><div><button>Send report</button></div></form></section>
+{% endif %}{% endwith %}
+{% endblock %}

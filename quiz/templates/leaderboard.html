@@ -1,0 +1,5 @@
+{% extends 'versa_base.html' %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+<section class="tool-panel"><h1>Leaderboard</h1><table><thead><tr><th scope="col">Player</th><th scope="col">Total score</th></tr></thead><tbody>{% for entry in leaderboard %}<tr><th scope="row"><a href="{% url 'user_scores' entry.user__username %}">{{ entry.user__username }}</a></th><td>{{ entry.total_score }}</td></tr>{% empty %}<tr><td colspan="2">No scores yet.</td></tr>{% endfor %}</tbody></table><p><a href="{% url 'quiz_list' %}">Back to quizzes</a></p></section>
+{% endblock %}

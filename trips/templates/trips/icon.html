@@ -1,0 +1,9 @@
+<span class="trip-symbol" aria-hidden="true"><svg viewBox="0 0 24 24">
+{% if item.kind == 'flight' %}<path d="M2 12l19-8-7 17-3-7-9-2zm9 2 10-10"/>
+{% elif item.kind == 'hotel' or item.category == 'accommodation' %}<path d="M3 18V6m0 8h18v4M3 10h8v4m0-4h8l2 2v2"/>
+{% elif item.kind == 'rental' or item.kind == 'bus' or item.category == 'transport' %}<path d="M4 7h16v10H4zM4 12h16M7 17v3m10-3v3M7 15h1m8 0h1"/>
+{% elif item.category == 'food' %}<path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v18m11 0V3c-3 2-4 5-4 9h4"/>
+{% elif item.category == 'outdoor' %}<path d="M2 19 9 8l4 6 3-4 6 9zM15 5h.01"/>
+{% elif item.category == 'shopping' %}<path d="M4 8h16l-1 13H5zM9 9V6a3 3 0 0 1 6 0v3"/>
+{% else %}<path d="M12 21s6-6 6-11a6 6 0 1 0-12 0c0 5 6 11 6 11zm0-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>{% endif %}
+</svg></span>

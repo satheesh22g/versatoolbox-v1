@@ -1,0 +1,8 @@
+{% extends 'versa_base.html' %}
+{% load static %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'css/trips.css' %}">{% endblock %}
+{% block title %}{{ heading }} · Trip Planner{% endblock %}
+{% block content %}
+<section class="tool-panel trip-form"><h1>{{ heading }}</h1>{% if trip %}<p>{{ trip.name }} · {{ trip.zone }}</p>{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<div class="inline-actions"><button type="submit">Save</button>{% if trip %}<a class="action" href="{% url 'trips:workspace' trip.pk 'overview' %}">Back to trip</a>{% else %}<a class="action" href="{% url 'trips:index' %}">All trips</a>{% endif %}</div></form>
+</section>{% endblock %}

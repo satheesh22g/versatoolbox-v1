@@ -1,0 +1,3 @@
+{% extends 'versa_base.html' %}
+{% block title %}Savings goal · Money Manager{% endblock %}
+{% block content %}<section class="tool-panel"><h1>Savings goal</h1><p>Enter your target and how much you’ve set aside. These amounts are separate from transaction totals.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save goal</button></form></section>{% endblock %}

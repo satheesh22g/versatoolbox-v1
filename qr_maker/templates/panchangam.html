@@ -1,0 +1,58 @@
+{% extends 'versa_base.html' %}
+{% load tz %}
+{% block title %}Telugu Panchangam{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Telugu Panchangam</h1><p>Sunrise-based Amanta calendar with Lahiri sidereal positions.</p></div><a class="action" href="#birth">Birth details</a></div>
+<form method="get" class="inline-actions workspace-filter">
+<label>City <select name="city">{% for option in cities %}<option{% if city == option %} selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+<label>Date <input type="date" name="date" value="{{ date|date:'Y-m-d' }}" min="1900-01-01" max="2100-12-31" required></label>
+<label>Calendar terms <select name="lang"><option value="en">English</option><option value="te"{% if telugu %} selected{% endif %}>తెలుగు</option></select></label>
+<label>View <select name="view"><option value="day">Daily</option><option value="month"{% if monthly %} selected{% endif %}>Monthly</option></select></label>
+<button type="submit">Show calendar</button>
+</form>
+{% localtime off %}
+{% if monthly %}
+<section class="studio-panel"><h2>{{ date|date:"F Y" }} · {{ city }}</h2><div class="table-scroll" tabindex="0" role="region" aria-label="Monthly Panchangam"><table>
+<thead><tr><th scope="col">Date</th><th scope="col">Masam</th><th scope="col">Tithi at sunrise</th><th scope="col">Nakshatra</th><th scope="col">Observances</th></tr></thead>
+<tbody>{% for day in days %}<tr><th scope="row"><a href="?city={{ city|urlencode }}&amp;date={{ day.date|date:'Y-m-d' }}&amp;lang={% if telugu %}te{% else %}en{% endif %}">{{ day.date|date:"j M" }} · {{ day.weekday }}</a></th><td>{% if day.adhika %}Adhika {% endif %}{{ day.masam }}</td><td>{{ day.paksham }} {{ day.tithi }}</td><td>{{ day.nakshatra }} {{ day.pada }}</td><td>{{ day.festivals|join:", " }}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% else %}
+{% with day=days.0 %}
+<h2>{{ day.date|date:"j F Y" }} · {{ day.weekday }} · {{ city }}</h2>
+{% if day.festivals %}<p><strong>Observances:</strong> {{ day.festivals|join:", " }}</p>{% endif %}
+<div class="studio-split">
+<section class="studio-panel"><h2>At local sunrise</h2>
+<dl class="key-values">
+<dt>Tithi</dt><dd>{{ day.paksham }} {{ day.tithi }} · until {{ day.tithi_end|date:"j M, H:i" }}</dd>
+<dt>Nakshatra</dt><dd>{{ day.nakshatra }} · until {{ day.nakshatra_end|date:"j M, H:i" }}</dd>
+<dt>Pada</dt><dd>{{ day.pada }} · until {{ day.pada_end|date:"j M, H:i" }}</dd>
+<dt>Nitya Yoga</dt><dd>{{ day.yoga }} · until {{ day.yoga_end|date:"j M, H:i" }}</dd>
+<dt>Karana</dt><dd>{{ day.karana }} · until {{ day.karana_end|date:"j M, H:i" }}</dd>
+<dt>Moon Rasi</dt><dd>{{ day.rasi }}</dd>
+<dt>Masam</dt><dd>{% if day.adhika %}Adhika {% endif %}{{ day.masam }}{% if day.kshaya %} · {{ day.kshaya }} omitted in this lunation{% endif %}</dd>
+<dt>Samvatsaram</dt><dd>{{ day.samvatsaram }}</dd>
+<dt>Ritu</dt><dd>{{ day.ritu }}</dd><dt>Ayana</dt><dd>{{ day.ayana }}</dd>
+</dl>
+</section>
+<section class="studio-panel"><h2>Sun and Moon (IST)</h2>
+<dl class="key-values">
+<dt>Sunrise</dt><dd>{{ day.sunrise|date:"H:i" }}</dd><dt>Sunset</dt><dd>{{ day.sunset|date:"H:i" }}</dd>
+<dt>Moonrise</dt><dd>{{ day.moonrise|date:"H:i"|default:"No rise this civil day" }}</dd>
+<dt>Moonset</dt><dd>{{ day.moonset|date:"H:i"|default:"No set this civil day" }}</dd>
+<dt>Sidereal Sun</dt><dd>{{ day.solar|floatformat:4 }}°</dd><dt>Sidereal Moon</dt><dd>{{ day.lunar|floatformat:4 }}°</dd>
+<dt>Mean Lahiri ayanamsa</dt><dd>{{ day.ayanamsa|floatformat:4 }}°</dd>
+</dl></section>
+</div>
+<section class="studio-panel"><h2>Traditional timings (IST)</h2><dl class="key-values">
+{% for label, windows in day.timings.items %}<dt>{{ label }}</dt><dd>{% for start,end in windows %}{% if not forloop.first %}<br>{% endif %}{{ start|date:"j M, H:i" }}–{{ end|date:"j M, H:i" }}{% empty %}No observance window{% endfor %}</dd>{% endfor %}
+</dl></section>
+{% endwith %}
+{% endif %}
+<section class="studio-panel" id="birth"><h2>Birth details</h2>
+<p>The recorded time zone determines the instant. These lunar calculations use geocentric positions.</p>
+<form method="post" action="#birth">{% csrf_token %}{{ birth_form.as_p }}<div><button type="submit">Calculate birth details</button></div></form>
+{% if birth %}<h3>{{ birth.city }} · {{ birth.instant|date:"j M Y, H:i:s T" }}</h3>
+<dl class="key-values"><dt>Janma Rasi</dt><dd>{{ birth.rasi }}</dd><dt>Janma Nakshatram</dt><dd>{{ birth.nakshatra }}</dd><dt>Pada</dt><dd>{{ birth.pada }}</dd><dt>Birth Tithi</dt><dd>{{ birth.paksham }} {{ birth.tithi }}</dd><dt>Birth Yoga</dt><dd>{{ birth.yoga }}</dd><dt>Birth Karana</dt><dd>{{ birth.karana }}</dd></dl>{% endif %}
+</section>
+{% endlocaltime %}
+{% endblock %}

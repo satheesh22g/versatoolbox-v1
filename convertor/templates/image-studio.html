@@ -1,0 +1,17 @@
+{% extends 'versa_base.html' %}
+{% block title %}Image Studio{% endblock %}
+{% block content %}
+{% include 'studio-heading.html' with title='Image Studio' description='Prepare images for the web, print, and applications.' %}
+{% for label, tools in groups %}
+<section class="studio-section" aria-labelledby="image-group-{{ forloop.counter }}">
+<h2 id="image-group-{{ forloop.counter }}">{{ label }}</h2>
+<div class="studio-tools">
+{% for key, title, description, icon in tools %}
+<a class="tool-card studio-tool" href="{% url 'image_operation' operation=key %}" style="--tone:#a78bfa">
+<span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}"/></svg></span>
+<span class="tool-copy"><strong>{{ title }}</strong><small>{{ description }}</small></span><span aria-hidden="true">↗</span>
+</a>
+{% endfor %}
+</div></section>
+{% endfor %}
+{% endblock %}

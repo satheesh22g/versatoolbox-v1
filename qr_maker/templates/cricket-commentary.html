@@ -1,0 +1,17 @@
+<div class="commentary-content">
+{% if stale %}<p>Showing the last available commentary.</p>{% endif %}
+{% if not available %}<p>Commentary is temporarily unavailable.</p>
+{% elif not balls %}<p>Ball-by-ball commentary hasn’t been published for this match yet.</p>
+{% else %}
+<ol class="ball-list" aria-label="Deliveries, newest first">
+{% for ball in balls %}<li>
+<div class="ball-marker">{% if ball.over != None %}<strong>{{ ball.over }}</strong>{% else %}<strong>Update</strong>{% endif %}{% if ball.innings %}<small>Innings {{ ball.innings }}</small>{% endif %}</div>
+<div>{% if ball.headline %}<strong>{{ ball.headline }}</strong>{% endif %}{% if ball.detail %}<p>{{ ball.detail }}</p>{% endif %}</div>
+</li>{% endfor %}
+</ol>
+{% endif %}
+{% if older or newer %}<nav class="inline-actions commentary-pages" aria-label="Commentary pages">
+{% if older %}<a class="action" data-commentary-page href="{% url 'cricket_commentary' league_id match_id %}?page={{ older }}">Older balls</a>{% endif %}
+{% if newer %}<a class="action" data-commentary-page href="{% url 'cricket_commentary' league_id match_id %}?page={{ newer }}">Newer balls</a><a class="action" data-commentary-page href="{% url 'cricket_commentary' league_id match_id %}">Latest</a>{% endif %}
+</nav>{% endif %}
+</div>

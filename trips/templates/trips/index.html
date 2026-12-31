@@ -1,0 +1,13 @@
+{% extends 'versa_base.html' %}
+{% load static %}
+{% block page_assets %}<link rel="stylesheet" href="{% static 'css/trips.css' %}">{% endblock %}
+{% block title %}Trip Planner{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Trip Planner</h1><p>Organize your travel days, bookings and budget.</p></div><a class="action trip-primary" href="{% url 'trips:new' %}">New trip</a></div>
+<div class="trip-cards">{% for row in rows %}
+<a class="record trip-card" href="{% url 'trips:workspace' row.trip.pk 'overview' %}"><span class="trip-landscape" aria-hidden="true"></span>
+<div class="trip-card-content"><span class="trip-tag">{{ row.status }}</span>{% if row.trip.demo_key %} <span class="trip-tag">Demo</span>{% endif %}
+<h2>{{ row.trip.name }}</h2><p>{{ row.trip.destination }} · {{ row.trip.days }} day{{ row.trip.days|pluralize }}</p>
+<p>{{ row.trip.start|date:'j M Y' }} – {{ row.trip.end|date:'j M Y' }}</p><strong>{{ row.countdown }}</strong></div></a>
+{% empty %}<section class="studio-panel"><h2>Your first trip</h2><p>Add dates and a destination to start planning.</p><a class="action" href="{% url 'trips:new' %}">Create a trip</a></section>{% endfor %}</div>
+{% endblock %}

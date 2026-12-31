@@ -1,0 +1,23 @@
+[run]
+branch = True
+source =
+    api
+    calories_tracker
+    convertor
+    expense_tracker
+    extract
+    fetch_data
+    food_explorer
+    subscriptions
+    trips
+    mealrecipes
+    plagiarism
+    qr_maker
+    quiz
+    users
+    utility
+omit =
+    */tests.py
+    */test_*.py
+    */tests/*
+    */migrations/*

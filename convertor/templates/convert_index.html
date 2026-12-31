@@ -1,0 +1,17 @@
+{% extends 'versa_base.html' %}
+{% block title %}Document Studio{% endblock %}
+{% block content %}
+{% include 'studio-heading.html' with title='Document Studio' description='Convert, organize, and extract content from your documents.' %}
+{% for label, color, operations in document_groups %}
+<section class="studio-section" aria-labelledby="doc-section-{{ forloop.counter }}">
+<h2 id="doc-section-{{ forloop.counter }}">{{ label }}</h2>
+<div class="studio-tools">
+{% for name, description, url, icon in operations %}
+<a class="tool-card studio-tool" href="{{ url }}" style="--tone:{{ color }}">
+<span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}"/></svg></span>
+<span class="tool-copy"><strong>{{ name }}</strong><small>{% if url == '/doctopdf/' and not word_available %}Unavailable here. Requires Microsoft Word on Windows or macOS.{% else %}{{ description }}{% endif %}</small></span>
+<span aria-hidden="true">↗</span></a>
+{% endfor %}
+</div></section>
+{% endfor %}
+{% endblock %}

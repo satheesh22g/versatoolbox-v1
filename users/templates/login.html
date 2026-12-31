@@ -1,0 +1,29 @@
+{% extends 'versa_base.html' %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="tool-panel auth-panel">
+<h1>Sign in</h1>
+<p>Access your trackers, quizzes, and profile.</p>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if google_oauth_enabled %}
+{% include 'google_button.html' %}
+{% if not google_only_sign_in %}
+<p class="auth-divider">or sign in with email</p>
+{% endif %}
+{% elif google_only_sign_in %}
+<p role="status">Google sign-in is unavailable. Check the local OAuth configuration.</p>
+{% endif %}
+{% if not google_only_sign_in %}
+<form method="post">
+{% csrf_token %}
+<label for="login-username">Username or email</label>
+<input id="login-username" name="username" autocomplete="username" required>
+<label for="login-password">Password</label>
+<input id="login-password" name="password" type="password" autocomplete="current-password" required>
+<label><input type="checkbox" data-show-password="login-password"> Show password</label>
+<button type="submit">Sign in</button>
+</form>
+{% endif %}
+{% if google_oauth_enabled %}<p>New to VersaToolbox? <a href="{% url 'google_register' %}">Create an account</a></p>{% endif %}
+</section>
+{% endblock %}

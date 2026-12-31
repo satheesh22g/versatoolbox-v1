@@ -1,0 +1,8 @@
+{% if values %}
+<dl class="key-values">
+{% for nutrient, value in values.items %}
+<dt>{{ nutrient|title }}</dt>
+<dd>{% if value.total != None %}{{ value.total|floatformat:"-2" }} {{ value.unit }}{% if not value.complete %} (partial){% endif %}{% else %}Unknown{% endif %}</dd>
+{% endfor %}
+</dl>
+{% else %}<p>Nutrition estimates are unavailable.</p>{% endif %}

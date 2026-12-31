@@ -1,0 +1,15 @@
+<nav class="shell-nav" aria-label="Main navigation">
+{% for category, tools in workspace_groups %}<section class="shell-group" aria-label="{{ category }}"><p>{{ category }}</p>
+{% for tool in tools %}
+<a href="{{ tool.url }}" class="shell-link{% if workspace_tool.url == tool.url %} is-current{% endif %}"{% if request.path == tool.url %} aria-current="page"{% endif %} title="{{ tool.name }}">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ tool.icon }}"/></svg><span>{{ tool.name }}</span></a>
+{% if workspace_tool.url == tool.url and tool.children %}<div class="shell-children">{% for url, label in tool.children %}<a href="{{ url }}"{% if request.path == url %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</div>{% endif %}
+{% endfor %}</section>{% endfor %}
+<section class="shell-group" aria-label="Preferences and support"><p>Support</p>
+{% if request.user.is_authenticated %}
+<a class="shell-link support-link" href="{% url 'profile' %}" title="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-3a8 8 0 0 1 16 0v3M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg><span>Profile</span></a>
+<a class="shell-link support-link" href="{% url 'feedback' %}" title="Feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H8l-5 4z"/></svg><span>Feedback</span></a>
+{% endif %}
+{% if request.user.is_staff %}<a class="shell-link support-link" href="{% url 'view_reports' %}" title="Staff reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5"/></svg><span>Staff reports</span></a>{% endif %}
+<a class="shell-link support-link" href="/about/" title="About"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>About</span></a></section>
+</nav>
