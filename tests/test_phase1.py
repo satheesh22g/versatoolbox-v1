@@ -23,3 +23,21 @@ def test_database_url_rejects_unverified_connections():
                                    'postgresql://localhost/django?sslmode=disable'}):
         with pytest.raises(ImproperlyConfigured):
             _database("VERSATOOLBOX_DATABASE_POOLED_URL")
+
+
+def test_pooler_uses_system_roots_on_linux_unless_bundle_is_explicit(monkeypatch):
+    import os
+    from types import SimpleNamespace
+
+    from utility import base_settings
+
+    monkeypatch.setattr(base_settings, 'os', SimpleNamespace(name='posix', environ=os.environ))
+    key = 'VERSATOOLBOX_DATABASE_POOLED_URL'
+    url = 'postgresql://versatoolbox_app@fixture-pooler.ap-southeast-1.aws.neon.tech/neondb'
+    monkeypatch.setenv(key, url)
+    assert _database(key)['OPTIONS']['sslrootcert'] == 'system'
+    monkeypatch.setenv(key, url + '?sslrootcert=%2Fapproved%2Froot%20bundle.pem')
+    options = _database(key)['OPTIONS']
+    assert options['sslrootcert'] == '/approved/root bundle.pem'
+    assert options['sslmode'] == 'verify-full'
+    assert options['channel_binding'] == 'require'

@@ -197,3 +197,47 @@ def test_production_request_log_drops_request_data_and_exception_message():
     assert PrivateRequestFormatter().format(record) == (
         'ERROR django.request status=500 route=studio_download exception=ValueError'
     )
+
+
+@pytest.mark.parametrize(('message', 'category'), [
+    ('SSL error: certificate verify failed', 'certificate_verification'),
+    ('server certificate for example.invalid does not match host name', 'certificate_verification'),
+    ('root certificate file could not be read', 'certificate_configuration'),
+    ('password authentication failed', 'authentication'),
+    ('could not translate host name', 'dns'),
+    ('connection timeout expired', 'connection_timeout'),
+    ('channel binding required but not supported', 'channel_binding'),
+    ('connection refused', 'connection_unavailable'),
+    ('unclassified server error', 'other'),
+])
+def test_production_request_log_classifies_database_failure_without_details(message, category):
+    import logging
+    from types import SimpleNamespace
+
+    from django.db import OperationalError
+    from psycopg import OperationalError as DriverError
+
+    from utility.request_logging import PrivateRequestFormatter
+
+    private_detail = 'sensitive-fixture'
+    error = OperationalError(private_detail)
+    error.__cause__ = DriverError(f'{message}: {private_detail}')
+    record = logging.LogRecord('django.request', logging.ERROR, __file__, 1,
+                               'Private request details: %s', (private_detail,),
+                               (type(error), error, None))
+    record.status_code = 500
+    record.request = SimpleNamespace(resolver_match=SimpleNamespace(view_name='google_login'))
+    assert PrivateRequestFormatter().format(record) == (
+        f'ERROR django.request status=500 route=google_login exception=OperationalError db_failure={category}'
+    )
+
+
+def test_database_failure_uses_authentication_sqlstate_with_localized_message():
+    from django.db import OperationalError
+    from psycopg.errors import InvalidPassword
+
+    from utility.request_logging import _database_failure
+
+    error = OperationalError('database error')
+    error.__cause__ = InvalidPassword('message with no English authentication marker')
+    assert _database_failure(error) == 'authentication'
